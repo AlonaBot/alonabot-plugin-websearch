@@ -1,69 +1,70 @@
-# AlonaBot Go plugin template
+# AlonaBot Web Search
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md)
 
-Create an AlonaBot Go plugin with the Core coding standards, integration testing, i18n, bilingual documentation and GitHub automation already in place. This repository is maintained as `FlanChanXwO/alonabot-plugin-template`, based on the organization template `AlonaBot/alonabot-plugin-template`. Official and personal plugins can use the same layout and contribution workflow.
+One `web_search` tool for AI agents. Returns source titles, URLs, summaries and available content through Firecrawl, Tavily, DeepSeek Search API, Bing (SerpApi), Serper or SearXNG.
 
-## Create your plugin
+## Configure and search
 
-1. Choose **Use this template → Create a new repository** on GitHub. Name the repository `alonabot-plugin-<name>`.
-2. Clone your new repository and run the rename script from its root:
+Install and enable the plugin, turn on web search, select a provider and add its API keys. Updated WebUI versions also expose **Session Profile → AI → Web search**; both entries edit the same plugin configuration.
 
-```fish
-bash scripts/rename.sh AlonaBot builtin
+For Tavily:
+
+```json
+{
+  "enabled": true,
+  "provider": "tavily",
+  "tavily_api_keys": [
+    {"api_key": "your-tavily-api-key"}
+  ]
+}
 ```
 
-This example prepares `AlonaBot/alonabot-plugin-builtin`. For a personal plugin, supply your account and a lowercase short name such as `my-plugin`; omit the `alonabot-plugin-` prefix. Hyphens are removed from the Go package name (`myplugin`). The script runs once on an unrenamed template and uses ordinary file moves.
+Ask your agent: “Search for AlonaBot's latest release, summarize the changes and cite your sources.”
 
-Review these replacements before developing:
+### Providers
 
-| Location | Replace or review |
-| --- | --- |
-| [go.mod](go.mod), Go imports | `github.com/OWNER/alonabot-plugin-example` → your module path |
-| [plugin.go](plugin.go), [plugin_test.go](plugin_test.go) | `example` package → your Go package name |
-| [cmd/alonabot-plugin-example](cmd/alonabot-plugin-example) | executable directory → `alonabot-plugin-<name>` |
-| [plugin.yaml](plugin.yaml) | ID, name, author, source and description; source must match the new repository |
-| [LICENSE](LICENSE) | `OWNER` and copyright year |
-| Documentation, public skills and GitHub settings | renamed paths, project introduction, labels, optional assignees and repository URLs |
+- **Firecrawl**: `firecrawl_api_keys`, using the v2 Search API.
+- **Tavily**: `tavily_api_keys`, returning relevant content and available raw content.
+- **DeepSeek Search API**: `deepseek_api_keys`, using the standalone Search API independently of the chat model. Queries support up to 128 Unicode characters.
+- **Bing (SerpApi)**: `bing_api_keys`, containing SerpApi keys. The retired Microsoft Bing Search API is replaced by SerpApi's Bing engine.
+- **Serper**: `serper_api_keys`, using Google Search with Serper's trial allowance.
+- **SearXNG**: `searxng_base_url`, containing a service base URL such as `https://searx.example.org`. The instance must enable JSON search; public-instance policies vary.
 
-The script replaces the module path, imports, package names, directories, plugin ID/name/source/author, copyright holder and matching public text. Edit the description, copyright year and project-specific documentation yourself. Instructions for manual replacement are in [development](docs/agent/development.md).
+Each key-list row is an object containing `api_key`. Core stores keys using its secret mechanism. The updated WebUI reauthenticates once before editing a saved list, then allows adding, replacing and removing keys.
 
-## Run the example
+### Profiles and retries
 
-Use the Go version declared in `go.mod` (managed with asdf locally). Keep the template's SDK declaration `latest` and obtain it with the same command used in CI:
+`enabled`, `provider`, `show_citations` and `max_retries` support Profile overrides. Keys and the SearXNG address are maintained in the default plugin configuration.
+
+Defaults: search disabled, Tavily selected, citations enabled, `max_retries=2`. Keys rotate between searches. Authentication and quota errors switch keys; network and temporary service failures share the same retry budget. `max_retries` counts additional attempts after the first request; `0` returns the first failure. Rate limits honor `Retry-After`; other temporary failures use exponential delays starting at one second. The tool context's cancellation and deadline remain effective.
+
+### Citations
+
+The tool always returns sources. With `show_citations` enabled, a `BeforeRequest` hook injects a fixed rule from the first model request, asking the model to add Markdown source links after supported claims. The rule stays unchanged before and after searching; query-specific data remains in tool results.
+
+## Develop
 
 ```fish
+git clone --recurse-submodules https://github.com/AlonaBot/alonabot-plugin-websearch.git
+cd alonabot-plugin-websearch
 go get github.com/AlonaBot/AlonaBot@latest
-go mod download github.com/AlonaBot/AlonaBot
-env GOTOOLCHAIN=(go env GOVERSION) go -C (go list -m -f '{{.Dir}}' github.com/AlonaBot/AlonaBot) install ./cmd/alonabot
+go mod tidy
 alonabot run . --data-dir ./data
 ```
 
-Add the Go bin directory to PATH. Type `/hello` in the interactive terminal: the default reply is `Hello AlonaBot`. Development mode reloads source changes. Configuration, supported locales and platform usage are described in [usage](README.md#configuration-and-languages).
-
-Go resolves `latest` to a concrete version and updates `go.mod`/`go.sum`. Review those changes in your derived repository. CI and releases retain the organization template's `go get ...@latest` step.
-
-## Develop, test and release
-
-`plugin.go` constructs the plugin, registers hello and replies. Keep simple plugins in one file; split independent business responsibilities when they arise. `cmd/alonabot-plugin-example/main.go` calls `sdk.Run`. Commands use the root plugin directly.
-
 ```fish
-go build ./...
+go test -race ./...
 go vet ./...
-go test ./...
+golangci-lint run
 alonabot check .
 alonabot test .
-alonabot pack . --target linux/amd64 --out bin
 ```
 
-[plugin_test.go](plugin_test.go) is an integration test using real Core and a test Adapter. For releases, update `plugin.yaml` and both `changelog/<version>/en-US.md` and `zh-CN.md`, then push a matching `v*` tag. The release workflow packages five platforms using `scripts/release.sh` and publishes bilingual notes.
+Integration tests invoke all six local HTTP provider fixtures through real Core and SDK code, and check the tool catalog and citation hook. Live provider testing uses separate test configurations and credentials.
 
-- [Usage](README.md#configuration-and-languages) · [Development](docs/agent/development.md) · [Releasing](docs/agent/releasing.md)
-- [Contributing](CONTRIBUTING.md) · [Coding standards](docs/agent/coding-standards.md)
-- [Component development documentation](https://alonabot.github.io/)
+`New()` is the public entry point. The process entry is `cmd/alonabot-plugin-websearch`; provider strategies and retries are in `internal/search`. Maintenance skills are shared through the `.shared/plugin-template` submodule and the relative `.agents/skills` link.
 
-[MIT License](LICENSE)
+## License
 
-## Configuration and languages
-
-`recipient` in `plugin_config_schema.json` defaults to `AlonaBot`; set it to `World` for `Hello World`. Replies use `c.T` and the conversation locale; Simplified Chinese replies use `你好，AlonaBot`. Command descriptions are in `plugin.go`, with catalogs in `i18n/en-US.json` and `i18n/zh-CN.json`. Keep configuration and catalogs in sync with the feature.
+[MIT](LICENSE)

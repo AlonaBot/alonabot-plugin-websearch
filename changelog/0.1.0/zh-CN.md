@@ -1,5 +1,5 @@
-# 0.1.0
-
 ## 新增
 
-- 示例：提供 `/hello` 命令，支持配置问候对象及中英翻译。派生插件发布前将本条替换为实际变更。
+- 为 AI Agent 提供统一的网页搜索工具，支持 Firecrawl、Tavily、DeepSeek Search API、Bing（SerpApi）、Serper 和 SearXNG。
+- 支持多 Key 轮询、可配置重试次数、Profile 覆盖和固定请求级来源引用提示。
+- 通过 Core 的 secret 配置保存 API Key，并与 WebUI 的 Profile AI 搜索设置共用配置。

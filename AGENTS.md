@@ -1,6 +1,6 @@
 # 插件开发约定
 
-本仓是 AlonaBot Go 插件模板；派生仓库维护自己的插件，公开入口是 `plugin.go`，简单示例的命令与处理逻辑集中在 `plugin.go`；进程入口为 `cmd/alonabot-plugin-example/main.go`。SDK、协议与 Core 在 [Core 仓库](https://github.com/AlonaBot/AlonaBot)维护，安装与通用使用文档在[文档站](https://alonabot.github.io/)。
+本仓维护 AlonaBot 官方网页搜索插件，公开入口是 `plugin.go`，搜索策略与重试位于 `internal/search/`；进程入口为 `cmd/alonabot-plugin-websearch/main.go`。SDK、协议与 Core 在 [Core 仓库](https://github.com/AlonaBot/AlonaBot)维护，安装与通用使用文档在[文档站](https://alonabot.github.io/)。
 
 ## 先读什么
 

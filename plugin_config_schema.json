@@ -1,7 +1,153 @@
 {
-  "recipient": {
+  "enabled": {
+    "type": "bool",
+    "description": "Enable web search",
+    "default": false,
+    "profile": true
+  },
+  "provider": {
     "type": "string",
-    "description": "Greeting recipient",
-    "default": "AlonaBot"
+    "description": "Web search provider",
+    "default": "tavily",
+    "options": [
+      "firecrawl",
+      "tavily",
+      "deepseek",
+      "bing",
+      "serper",
+      "searxng"
+    ],
+    "labels": [
+      "Firecrawl",
+      "Tavily",
+      "DeepSeek Search API",
+      "Bing (SerpApi)",
+      "Serper",
+      "SearXNG"
+    ],
+    "profile": true,
+    "condition": {
+      "enabled": true
+    }
+  },
+  "show_citations": {
+    "type": "bool",
+    "description": "Show source citations",
+    "hint": "Ask the model to cite supporting sources with Markdown links.",
+    "default": true,
+    "profile": true,
+    "condition": {
+      "enabled": true
+    }
+  },
+  "max_retries": {
+    "type": "int",
+    "description": "Maximum retries",
+    "hint": "Additional attempts after the first request. Zero disables failure retries.",
+    "default": 2,
+    "profile": true,
+    "condition": {
+      "enabled": true
+    }
+  },
+  "firecrawl_api_keys": {
+    "type": "list",
+    "description": "Firecrawl API keys",
+    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "default": [],
+    "condition": {
+      "enabled": true,
+      "provider": "firecrawl"
+    },
+    "items": {
+      "api_key": {
+        "type": "string",
+        "description": "API key",
+        "required": true,
+        "secret": true
+      }
+    }
+  },
+  "tavily_api_keys": {
+    "type": "list",
+    "description": "Tavily API keys",
+    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "default": [],
+    "condition": {
+      "enabled": true,
+      "provider": "tavily"
+    },
+    "items": {
+      "api_key": {
+        "type": "string",
+        "description": "API key",
+        "required": true,
+        "secret": true
+      }
+    }
+  },
+  "deepseek_api_keys": {
+    "type": "list",
+    "description": "DeepSeek Search API API keys",
+    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "default": [],
+    "condition": {
+      "enabled": true,
+      "provider": "deepseek"
+    },
+    "items": {
+      "api_key": {
+        "type": "string",
+        "description": "API key",
+        "required": true,
+        "secret": true
+      }
+    }
+  },
+  "bing_api_keys": {
+    "type": "list",
+    "description": "Bing (SerpApi) API keys",
+    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "default": [],
+    "condition": {
+      "enabled": true,
+      "provider": "bing"
+    },
+    "items": {
+      "api_key": {
+        "type": "string",
+        "description": "API key",
+        "required": true,
+        "secret": true
+      }
+    }
+  },
+  "serper_api_keys": {
+    "type": "list",
+    "description": "Serper API keys",
+    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "default": [],
+    "condition": {
+      "enabled": true,
+      "provider": "serper"
+    },
+    "items": {
+      "api_key": {
+        "type": "string",
+        "description": "API key",
+        "required": true,
+        "secret": true
+      }
+    }
+  },
+  "searxng_base_url": {
+    "type": "string",
+    "description": "SearXNG base URL",
+    "hint": "Use an instance with JSON search enabled, for example https://searx.example.org.",
+    "default": "",
+    "condition": {
+      "enabled": true,
+      "provider": "searxng"
+    }
   }
 }

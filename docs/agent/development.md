@@ -1,59 +1,36 @@
-# 开发自己的插件
+# 开发网页搜索插件
 
-先按 [README](../../README.zh-CN.md) 改名并安装与所选 SDK 对应的 CLI。以下命令在仓库根目录执行。Go 版本遵循 `go.mod`，本地运行时由 asdf 管理。模板将 SDK 声明为 `latest`，使用与 CI 相同的 `go get github.com/AlonaBot/AlonaBot@latest` 解析，并审阅生成的 module 文件。
+在仓库根目录执行，Go 版本遵循 `go.mod`，本地由 asdf 管理。与 CI 一样，用 `go get github.com/AlonaBot/AlonaBot@latest` 更新 SDK，再用选定 SDK 构建 CLI。
 
-## 先改名再实现
+## 实现入口
 
-```fish
-bash scripts/rename.sh AlonaBot builtin
-```
+- `plugin.go`：创建独立实例，登记唯一搜索工具、配置校验和来源引用 Hook。
+- `internal/search/`：提供商 HTTP 策略、响应转换、多 Key 轮询和重试。
+- `cmd/alonabot-plugin-websearch/`：运行插件进程。
+- `plugin_config_schema.json`、`plugin.yaml`、`i18n/`：配置、身份与双语字段。
+- `plugin_test.go`：通过真实 Core、SDK 工具调用和 Hook RPC 驱动六种 HTTP fixture。
 
-参数为 GitHub 账号和小写短名，例如 `builtin`、`my-plugin`。新仓库名为 `alonabot-plugin-<name>`；Go 包名去掉连字符。脚本校验外部参数，要求模板尚未改名；替换 `OWNER`、`alonabot-plugin-example`、包声明和实现路径，再用普通 `mv` 移动 `cmd/alonabot-plugin-example/`。
-
-手动改名时一起更新：
-
-1. `go.mod` 的 module 路径，以及所有 `github.com/OWNER/alonabot-plugin-example` 下的 Go import。
-2. 根包、测试的 package 声明，`cmd/alonabot-plugin-example/`。
-3. `plugin.yaml` 的 `id`、`name`、`author`、`source`、`description`。ID 保留 `alonabot-plugin-` 前缀；`source` 填 `github.com/<owner>/alonabot-plugin-<name>`。
-4. `LICENSE` 的版权人 `OWNER` 与年份；同步公共文档、技能路径及仓库专用 GitHub 元数据。
-5. 核对 `.github/labeler.yml`，在派生仓库创建 `bug`、`enhancement`、`area: docs`、`area: github-actions`、`area: plugin` 标签，并按维护者需求调整 issue 联系链接和指派人。
-
-脚本负责身份和对应文本；描述、年份、用法及项目专用说明手动修改。完整清单见 [README](../../README.zh-CN.md)。
-
-## 源码布局
-
-| 入口 | 职责 |
-| --- | --- |
-| `plugin.go` | 创建插件、直接登记 hello 命令，并按配置和语言回复 |
-| `cmd/alonabot-plugin-example/main.go` | 调用 `sdk.Run`，英文记录失败并退出 |
-| `plugin_test.go` | 通过 `New`、真实 Core 和测试 Adapter 做集成测试 |
-| `i18n/`、`plugin_config_schema.json`、`plugin.yaml` | 翻译、配置与插件身份 |
-
-简单插件将实现集中在 `plugin.go`；最多 3 个命令时直接注册，别名合算一个命令。出现独立存储、任务或外部服务职责时按业务拆分。SDK 工具通过构建 overlay 嵌入资源，直接维护这些源文件。
+新增提供商时实现搜索策略，并同步配置候选、secret Key 字段、翻译、README 和对应的主路径集成场景。保持查询、摘要、正文及错误的实际含义；来源数据留在工具结果中。
 
 ## 验证改动
 
 ```fish
-gofmt -w plugin.go plugin_test.go cmd/alonabot-plugin-example/main.go
-go build ./...
-go vet ./...
-go test ./...
 go test -race ./...
+go vet ./...
+golangci-lint run
+go run github.com/AlonaBot/AlonaBot/scripts/commentcheck .
 alonabot check .
 alonabot test .
 ```
 
-改名后使用新路径执行格式化。`plugin_test.go` 通过真实 Core 与测试 Adapter 覆盖 `/hello` 的默认和自定义配置回复。只提交集成测试。临时单元与边界测试放已忽略的 `*_local_test.go`，一次性脚本放已忽略的 `tmp/test/`。PR 记录实际命令、平台、结果、新增的提交测试行数和未运行项。
+仅提交主路径集成测试。单元、边界和临时回归测试放在忽略的 `*_local_test.go`，一次性脚本放在 `tmp/test/`。真实提供商联调使用专用配置和凭据，分别记录 fixture 与实际 API 的验证结果。
 
-CI 按变更路径选择检查，运行 vet、带 race 的集成测试，并为 linux/amd64、linux/arm64、windows/amd64、darwin/amd64、darwin/arm64 做 pure-Go 构建。资源变更触发 `alonabot check .` 和 `alonabot test .` 离线加载。交叉编译验证构建，平台行为另需对应证据。
+CI 在开始时解析 SDK latest，并使用该版本完成检查、CLI 构建、离线加载和五平台构建。发布按[发布指南](releasing.md)和明确授权执行。
 
-手动交叉编译：
+## 共享维护技能
 
-```fish
-for target in linux/amd64 linux/arm64 windows/amd64 darwin/amd64 darwin/arm64
-    set -l parts (string split / $target)
-    env GOOS=$parts[1] GOARCH=$parts[2] CGO_ENABLED=0 go build ./...
-end
-```
+`.shared/plugin-template` 跟踪模板仓库 main，`.agents/skills` 为相对链接。克隆使用 `--recurse-submodules`；已有克隆执行 `git submodule update --init --recursive`。更新模板后审查 gitlink、技能与 CI 的实际引用。
 
-文档与 GitHub 元数据检查相对链接、YAML、修改的脚本及 `git diff --check`。结果有效时复用；相关修改或失败后再重跑。遵循[编码规范](coding-standards.md)、[贡献流程](../../CONTRIBUTING.zh-CN.md)与[组件开发文档](https://alonabot.github.io/)。仓库专用依赖与已批准例外写入编码规范文末。
+## 规范
+
+遵循[编码规范](coding-standards.md)和[贡献指南](../../CONTRIBUTING.zh-CN.md)。文档核对内容、链接和空白；代码检查按受影响行为运行，已有证据持续有效时复用。

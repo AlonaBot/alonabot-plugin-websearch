@@ -1,8 +1,75 @@
 {
-  "messages": {
-    "hello": "你好，{recipient}"
-  },
-  "commands": {
-    "hello": { "description": "发送问候" }
+  "config": {
+    "enabled": {
+      "description": "启用网页搜索"
+    },
+    "provider": {
+      "description": "网页搜索提供商",
+      "labels": [
+        "Firecrawl",
+        "Tavily",
+        "DeepSeek Search API",
+        "Bing（SerpApi）",
+        "Serper",
+        "SearXNG"
+      ]
+    },
+    "show_citations": {
+      "description": "显示来源引用",
+      "hint": "请求模型在采用信息的句子后附上 Markdown 来源链接。"
+    },
+    "max_retries": {
+      "description": "最大重试次数",
+      "hint": "首次请求之后的额外尝试次数；0 表示失败直接返回。"
+    },
+    "searxng_base_url": {
+      "description": "SearXNG 服务地址",
+      "hint": "填写已启用 JSON 搜索的实例基础地址，例如 https://searx.example.org。"
+    },
+    "firecrawl_api_keys": {
+      "description": "Firecrawl API Key",
+      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "items": {
+        "api_key": {
+          "description": "API Key"
+        }
+      }
+    },
+    "tavily_api_keys": {
+      "description": "Tavily API Key",
+      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "items": {
+        "api_key": {
+          "description": "API Key"
+        }
+      }
+    },
+    "deepseek_api_keys": {
+      "description": "DeepSeek Search API API Key",
+      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "items": {
+        "api_key": {
+          "description": "API Key"
+        }
+      }
+    },
+    "bing_api_keys": {
+      "description": "Bing (SerpApi) API Key",
+      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "items": {
+        "api_key": {
+          "description": "API Key"
+        }
+      }
+    },
+    "serper_api_keys": {
+      "description": "Serper API Key",
+      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "items": {
+        "api_key": {
+          "description": "API Key"
+        }
+      }
+    }
   }
 }

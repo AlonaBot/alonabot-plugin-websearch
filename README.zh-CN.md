@@ -1,69 +1,72 @@
-# AlonaBot Go 插件模板
+# AlonaBot 网页搜索插件
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](README.md)
 
-从这个模板创建 AlonaBot Go 插件，直接使用 Core 编码规范、集成测试、i18n、双语文档和 GitHub 自动化。本仓基于组织模板 `AlonaBot/alonabot-plugin-template`，发布于 `FlanChanXwO/alonabot-plugin-template`。官方插件与个人插件共用这套布局和贡献流程。
+为 AI Agent 提供一个 `web_search` 工具，返回网页标题、URL、摘要及提供商已有正文。支持 Firecrawl、Tavily、DeepSeek Search API、Bing（SerpApi）、Serper 和 SearXNG。
 
-## 创建插件
+## 配置并使用
 
-1. 在 GitHub 选择 **Use this template → Create a new repository**，仓库名使用 `alonabot-plugin-<name>`。
-2. 克隆新仓库，在根目录运行改名脚本：
+安装并启用插件后，在插件配置中开启网页搜索、选择提供商并添加 API Key。支持新版 WebUI 的 **会话 Profile → AI → 网页搜索** 入口，两处共用同一配置。
 
-```fish
-bash scripts/rename.sh AlonaBot builtin
+例如使用 Tavily：
+
+```json
+{
+  "enabled": true,
+  "provider": "tavily",
+  "tavily_api_keys": [
+    {"api_key": "your-tavily-api-key"}
+  ]
+}
 ```
 
-这个例子用于创建 `AlonaBot/alonabot-plugin-builtin`。个人插件填写自己的账号和小写短名，例如 `my-plugin`，省略 `alonabot-plugin-` 前缀。Go 包名去掉连字符（`myplugin`）。脚本对尚未改名的模板执行一次，使用普通文件移动。
+然后向 Agent 提问：“请先搜索 AlonaBot 的最新发布信息，再总结主要变化并附上来源。”
 
-开发前核对这些替换：
+### 提供商
 
-| 位置 | 替换或检查内容 |
-| --- | --- |
-| [go.mod](go.mod)、Go import | `github.com/OWNER/alonabot-plugin-example` → 自己的 module 路径 |
-| [plugin.go](plugin.go)、[plugin_test.go](plugin_test.go) | `example` 包名 → 自己的 Go 包名 |
-| [cmd/alonabot-plugin-example](cmd/alonabot-plugin-example) | 可执行入口目录 → `alonabot-plugin-<name>` |
-| [plugin.yaml](plugin.yaml) | ID、名称、作者、来源和描述；source 与新仓库一致 |
-| [LICENSE](LICENSE) | `OWNER` 与版权年份 |
-| 文档、公共技能与 GitHub 设置 | 改名后的路径、项目介绍、标签、按需配置的指派人与仓库 URL |
+- **Firecrawl**：`firecrawl_api_keys`，调用 v2 Search API。
+- **Tavily**：`tavily_api_keys`，返回相关内容和可用的原始正文。
+- **DeepSeek Search API**：`deepseek_api_keys`，使用独立 Search API，与对话模型选择独立；搜索表达式最多 128 个 Unicode 字符。
+- **Bing（SerpApi）**：`bing_api_keys`，填写 SerpApi Key。微软旧 Bing Search API 已退役，本插件使用 SerpApi 的 Bing 引擎。
+- **Serper**：`serper_api_keys`，使用 Serper Google Search，平台提供试用额度。
+- **SearXNG**：`searxng_base_url`，填写实例基础地址，如 `https://searx.example.org`。实例须开放 JSON 搜索；公共实例是否开放由运营者决定。
 
-脚本替换 module、import、包名、目录、插件 ID/name/source/author、版权人和对应公共文本。描述、版权年份与项目特有文档手动修改。手动替换步骤见[开发指南](docs/agent/development.md)。
+Key 列表中的每行是一个含 `api_key` 的对象。Key 由 Core 的 secret 机制保存。新版 WebUI 编辑已保存列表时，通过一次二次认证读取原始 Key，支持追加、修改和删除。
 
-## 运行示例
+### Profile 与重试
 
-使用 `go.mod` 声明的 Go 版本，本地由 asdf 管理。保留模板的 SDK 声明 `latest`，按 CI 相同方式拉取：
+`enabled`、`provider`、`show_citations` 和 `max_retries` 支持 Profile 覆盖。Key 与 SearXNG 地址在默认插件配置中统一维护。
+
+默认关闭搜索，提供商为 Tavily，开启来源引用，`max_retries=2`。多 Key 在搜索请求间轮询；鉴权与额度错误切换 Key，网络与临时服务错误按同一预算重试。`max_retries` 统计首次请求后的额外尝试，`0` 表示失败直接返回。限流遵循 `Retry-After`，其他临时失败从 1 秒起指数等待；工具调用的取消与期限同时生效。
+
+### 来源引用
+
+工具始终返回来源。开启 `show_citations` 时，插件通过 `BeforeRequest` 在首个模型请求起注入固定引用规则，让模型在采用信息的句子后附上 Markdown 来源链接。规则在搜索前后保持一致，查询和来源留在工具结果中。
+
+## 开发
 
 ```fish
+git clone --recurse-submodules https://github.com/AlonaBot/alonabot-plugin-websearch.git
+cd alonabot-plugin-websearch
 go get github.com/AlonaBot/AlonaBot@latest
-go mod download github.com/AlonaBot/AlonaBot
-env GOTOOLCHAIN=(go env GOVERSION) go -C (go list -m -f '{{.Dir}}' github.com/AlonaBot/AlonaBot) install ./cmd/alonabot
+go mod tidy
 alonabot run . --data-dir ./data
 ```
 
-将 Go bin 目录加入 PATH。在交互终端输入 `/hello`，默认回复 `Hello AlonaBot`。开发模式会在源码变化后重载。配置、语言和平台使用见[使用指南](README.zh-CN.md#配置与语言)。
-
-Go 会将 `latest` 解析为具体版本并更新 `go.mod`/`go.sum`，派生仓库中应审阅这些变化。CI 与发布保留组织模板的 `go get ...@latest` 步骤。
-
-## 开发、测试与发布
-
-`plugin.go` 集中创建插件、登记 hello 命令并回复，简单插件沿用单文件。出现独立业务职责时再拆分。`cmd/alonabot-plugin-example/main.go` 调用 `sdk.Run`。命令直接登记在根插件。
+验证：
 
 ```fish
-go build ./...
+go test -race ./...
 go vet ./...
-go test ./...
+golangci-lint run
 alonabot check .
 alonabot test .
-alonabot pack . --target linux/amd64 --out bin
 ```
 
-[plugin_test.go](plugin_test.go) 使用真实 Core 与测试 Adapter 进行集成测试。发布时更新 `plugin.yaml` 与 `changelog/<版本>/en-US.md`、`zh-CN.md`，推送匹配的 `v*` 标签。发布工作流通过 `scripts/release.sh` 打包五平台归档并生成双语说明。
+集成测试通过真实 Core 与 SDK 调用六种提供商的本地 HTTP fixture，并验证工具目录与引用 Hook。真实平台联调使用独立测试配置及各提供商的测试凭据。
 
-- [使用](README.zh-CN.md#配置与语言) · [开发](docs/agent/development.md) · [发布](docs/agent/releasing.md)
-- [贡献指南](CONTRIBUTING.zh-CN.md) · [编码规范](docs/agent/coding-standards.md)
-- [组件开发文档](https://alonabot.github.io/)
+公开入口是 `New()`，进程入口是 `cmd/alonabot-plugin-websearch`，搜索策略和重试位于 `internal/search`。共享维护技能通过 `.shared/plugin-template` 子模块和 `.agents/skills` 相对链接继承。
 
-[MIT License](LICENSE)
+## 许可证
 
-## 配置与语言
-
-`plugin_config_schema.json` 的 `recipient` 默认 `AlonaBot`，改为 `World` 后英文回复为 `Hello World`。回复经 `c.T` 选择会话语言，简体中文回复为 `你好，AlonaBot`。命令说明在 `plugin.go`，词典在 `i18n/en-US.json` 和 `i18n/zh-CN.json`；修改功能时同步实际使用的配置与词典。
+[MIT](LICENSE)

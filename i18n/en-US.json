@@ -1,5 +1,75 @@
 {
-  "messages": {
-    "hello": "Hello {recipient}"
+  "config": {
+    "enabled": {
+      "description": "Enable web search"
+    },
+    "provider": {
+      "description": "Web search provider",
+      "labels": [
+        "Firecrawl",
+        "Tavily",
+        "DeepSeek Search API",
+        "Bing (SerpApi)",
+        "Serper",
+        "SearXNG"
+      ]
+    },
+    "show_citations": {
+      "description": "Show source citations",
+      "hint": "Ask the model to cite supporting sources with Markdown links."
+    },
+    "max_retries": {
+      "description": "Maximum retries",
+      "hint": "Additional attempts after the first request. Zero disables failure retries."
+    },
+    "firecrawl_api_keys": {
+      "description": "Firecrawl API keys",
+      "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+      "items": {
+        "api_key": {
+          "description": "API key"
+        }
+      }
+    },
+    "tavily_api_keys": {
+      "description": "Tavily API keys",
+      "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+      "items": {
+        "api_key": {
+          "description": "API key"
+        }
+      }
+    },
+    "deepseek_api_keys": {
+      "description": "DeepSeek Search API API keys",
+      "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+      "items": {
+        "api_key": {
+          "description": "API key"
+        }
+      }
+    },
+    "bing_api_keys": {
+      "description": "Bing (SerpApi) API keys",
+      "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+      "items": {
+        "api_key": {
+          "description": "API key"
+        }
+      }
+    },
+    "serper_api_keys": {
+      "description": "Serper API keys",
+      "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+      "items": {
+        "api_key": {
+          "description": "API key"
+        }
+      }
+    },
+    "searxng_base_url": {
+      "description": "SearXNG base URL",
+      "hint": "Use an instance with JSON search enabled, for example https://searx.example.org."
+    }
   }
 }

@@ -1,5 +1,5 @@
-# 0.1.0
-
 ## Added
 
-- Example: add `/hello` with a configurable recipient and English and Simplified Chinese translations. Replace this entry with the derived plugin's actual changes before release.
+- Added one web search tool for AI agents with Firecrawl, Tavily, DeepSeek Search API, Bing (SerpApi), Serper and SearXNG providers.
+- Added rotating API keys, configurable retries, Profile overrides and stable request-level citation instructions.
+- Stored API keys through Core secret configuration, shared with the WebUI Profile AI search settings.
