@@ -1,0 +1,22 @@
+# 开发网页搜索插件
+
+[English](../en/development.md)
+
+源码入口是根目录的 New；plugin.go 注册工具和引用 Hook。internal/search 中，search.go 编排请求，attempt.go 执行单次 HTTP 操作，retry.go 管理切换和等待，provider_*.go 转换协议，sources.go 归一化来源。
+
+在仓库根目录使用 go.mod 锁定的 SDK：
+
+```sh
+go mod download
+go test -mod=readonly -race ./...
+go vet -mod=readonly ./...
+golangci-lint run
+go run github.com/AlonaBot/AlonaBot/scripts/commentcheck .
+go -C "$(go list -m -f '{{.Dir}}' github.com/AlonaBot/AlonaBot)" install ./cmd/alonabot
+alonabot check .
+alonabot test .
+```
+
+六种提供商的集成测试仅使用本地 HTTP fixture。新增提供商时同步配置、翻译、参考文档与 fixture。技能继续由模板子模块维护。
+
+[编码规范](coding-standards.md) · [发布](releasing.md)

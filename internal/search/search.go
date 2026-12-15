@@ -6,13 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"sync"
-	"time"
 )
 
 const (
@@ -27,9 +24,7 @@ const (
 	// Serper 选择 Serper Google Search API。
 	Serper = "serper"
 	// SearXNG 选择开放 JSON 搜索的 SearXNG 实例。
-	SearXNG          = "searxng"
-	retryInterval    = time.Second
-	retryAfterHeader = "Retry-After"
+	SearXNG = "searxng"
 )
 
 // Result 保留一个来源的搜索摘要和提供商已返回的正文。
@@ -117,29 +112,11 @@ func (e *Engine) Search(ctx context.Context, settings Settings, query string) (R
 		if err != nil {
 			return result, fmt.Errorf("build %s search request: %w", settings.Provider, err)
 		}
-		response, err := e.client.Do(request)
-		networkFailure := err != nil
-		status := 0
-		after := time.Duration(0)
-		if err == nil {
-			status = response.StatusCode
-			body, readErr := io.ReadAll(response.Body)
-			networkFailure = readErr != nil
-			closeErr := response.Body.Close()
-			decoded, decodeErr := selected.decode(body)
-			result.Results, result.Warning = decoded.Results, decoded.Warning
-			if result.Results == nil {
-				result.Results = []Result{}
-			}
-			for index := range result.Results {
-				result.Results[index].Index = index + 1
-			}
-			err = errors.Join(readErr, closeErr, decodeErr)
-			if status < http.StatusOK || status >= http.StatusMultipleChoices {
-				err = errors.Join(fmt.Errorf("%s search HTTP %d: %s", settings.Provider, status, body), err)
-			}
-			after = retryAfter(response.Header.Get(retryAfterHeader))
+		outcome := e.execute(request, selected, settings.Provider)
+		if outcome.hasResponse {
+			result.Results, result.Warning = outcome.results, outcome.warning
 		}
+		err = outcome.err
 		if err == nil {
 			return result, nil
 		}
@@ -150,40 +127,14 @@ func (e *Engine) Search(ctx context.Context, settings Settings, query string) (R
 		if len(result.Results) > 0 || attempt >= settings.MaxRetries {
 			return result, errors.Join(failures...)
 		}
-		rotate := selected.keyFailure(status)
-		temporary := networkFailure || status == http.StatusRequestTimeout || status == http.StatusTooManyRequests || status == http.StatusInternalServerError || status == http.StatusBadGateway || status == http.StatusServiceUnavailable || status == http.StatusGatewayTimeout
-		if rotate {
-			blocked[key] = true
-		}
-		if rotate || status == http.StatusTooManyRequests {
-			found := false
-			for offset := 1; offset <= len(settings.Keys); offset++ {
-				candidate := (current + offset) % len(settings.Keys)
-				if !blocked[settings.Keys[candidate]] {
-					current, found = candidate, true
-					break
-				}
-			}
-			if !found && rotate {
-				return result, errors.Join(failures...)
-			}
-		}
-		if !rotate && !temporary {
+		next, ok := nextAttempt(selected, outcome, settings.Keys, key, current, blocked)
+		if !ok {
 			return result, errors.Join(failures...)
 		}
-		if temporary {
-			if after == 0 {
-				after = retryInterval
-				for count := 0; count < attempt; count++ {
-					after *= 2
-				}
-			}
-			timer := time.NewTimer(after)
-			select {
-			case <-ctx.Done():
-				timer.Stop()
-				return result, errors.Join(append(failures, ctx.Err())...)
-			case <-timer.C:
+		current = next
+		if outcome.temporary() {
+			if err := waitForRetry(ctx, outcome.after, attempt); err != nil {
+				return result, errors.Join(append(failures, err)...)
 			}
 		}
 	}
@@ -196,17 +147,6 @@ func (e *Engine) nextKey(provider string, count int) int {
 	index := int(e.cursors[provider] % uint64(count))
 	e.cursors[provider]++
 	return index
-}
-
-// retryAfter 读取服务建议的等待秒数或 HTTP 日期；无有效建议时使用执行层的重试间隔。
-func retryAfter(value string) time.Duration {
-	if seconds, err := strconv.ParseInt(value, 10, 64); err == nil && seconds > 0 {
-		return time.Duration(seconds) * time.Second
-	}
-	if date, err := http.ParseTime(value); err == nil {
-		return max(time.Until(date), 0)
-	}
-	return 0
 }
 
 // safeError 保留可解包的原始错误，并在常规格式化与日志输出中隐藏凭据。
