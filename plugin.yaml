@@ -5,3 +5,4 @@ version: 0.1.0
 author: AlonaBot
 source: github.com/AlonaBot/alonabot-plugin-websearch
 role: plugin
+icon: assets/icons/websearch.svg
