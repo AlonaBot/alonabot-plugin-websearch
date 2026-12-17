@@ -1,6 +1,6 @@
 # 开发网页搜索插件
 
-在仓库根目录执行，Go 版本遵循 `go.mod`，本地由 asdf 管理。与 CI 一样，用 `go get github.com/AlonaBot/AlonaBot@latest` 更新 SDK，再用选定 SDK 构建 CLI。
+在仓库根目录执行，Go 版本遵循 `go.mod`，本地由 asdf 管理。与 CI 一样，从 `go.mod` 锁定的 SDK 构建 CLI。
 
 ## 实现入口
 
@@ -25,7 +25,7 @@ alonabot test .
 
 仅提交主路径集成测试。单元、边界和临时回归测试放在忽略的 `*_local_test.go`，一次性脚本放在 `tmp/test/`。真实提供商联调使用专用配置和凭据，分别记录 fixture 与实际 API 的验证结果。
 
-CI 在开始时解析 SDK latest，并使用该版本完成检查、CLI 构建、离线加载和五平台构建。发布按[发布指南](releasing.md)和明确授权执行。
+CI 使用 `go.mod` 锁定的 SDK 完成检查、CLI 构建、离线加载和五平台构建。发布按[发布指南](releasing.md)和明确授权执行。
 
 ## 共享维护技能
 

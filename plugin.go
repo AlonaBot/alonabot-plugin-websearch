@@ -49,7 +49,7 @@ func newPlugin(engine *search.Engine) *sdk.Plugin {
 			}
 			return engine.Search(c, settings(c.Config()), input.Query)
 		})
-	p.AgentHook(hook.BeforeRequest, citationHook).Handle(func(c *sdk.RPCContext, _ hook.RequestInput) (hook.RequestPatch, error) {
+	p.AgentHook(hook.BeforeRequest, citationHook).Handle(func(c *sdk.AgentHookContext, _ hook.RequestInput) (hook.RequestPatch, error) {
 		if !c.Config().Bool(enabledField) || !c.Config().Bool(citationsField) {
 			return hook.RequestPatch{}, nil
 		}
@@ -73,7 +73,7 @@ func checkConfig(_ context.Context, raw json.RawMessage) (json.RawMessage, error
 }
 
 // settings 读取当前 Profile 的搜索选项和全局凭据列表。
-func settings(values config.Values) search.Settings {
+func settings(values config.Config) search.Settings {
 	selected := values.String(providerField)
 	result := search.Settings{Provider: selected, MaxRetries: int(values.Int(retriesField))}
 	switch selected {

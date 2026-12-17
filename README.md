@@ -6,6 +6,8 @@ One `web_search` tool for AI agents. Returns source titles, URLs, summaries and 
 
 ## Configure and search
 
+Source builds require **component protocol 3.0**. Build the CLI from the SDK pinned in `go.mod`. Upgrade Core and all components together; protocol 2 packages cannot run on this Core.
+
 Install and enable the plugin, turn on web search, select a provider and add its API keys. Updated WebUI versions also expose **Session Profile → AI → Web search**; both entries edit the same plugin configuration.
 
 For Tavily:
@@ -48,8 +50,9 @@ The tool always returns sources. With `show_citations` enabled, a `BeforeRequest
 ```fish
 git clone --recurse-submodules https://github.com/AlonaBot/alonabot-plugin-websearch.git
 cd alonabot-plugin-websearch
-go get github.com/AlonaBot/AlonaBot@latest
-go mod tidy
+go mod download github.com/AlonaBot/AlonaBot
+set -l sdk (go list -m -f '{{.Dir}}' github.com/AlonaBot/AlonaBot)
+env GOTOOLCHAIN=(go env GOVERSION) go -C "$sdk" install ./cmd/alonabot
 alonabot run . --data-dir ./data
 ```
 
