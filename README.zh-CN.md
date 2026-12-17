@@ -6,6 +6,8 @@
 
 ## 配置并使用
 
+从源码构建的插件仅支持**组件协议 3.0**。请用 `go.mod` 锁定的 SDK 构建 CLI，并成套升级 Core 和全部组件，不能混用协议 2 的包。
+
 安装并启用插件后，在插件配置中开启网页搜索、选择提供商并添加 API Key。支持新版 WebUI 的 **会话 Profile → AI → 网页搜索** 入口，两处共用同一配置。
 
 例如使用 Tavily：
@@ -48,8 +50,9 @@ Key 列表中的每行是一个含 `api_key` 的对象。Key 由 Core 的 secret
 ```fish
 git clone --recurse-submodules https://github.com/AlonaBot/alonabot-plugin-websearch.git
 cd alonabot-plugin-websearch
-go get github.com/AlonaBot/AlonaBot@latest
-go mod tidy
+go mod download github.com/AlonaBot/AlonaBot
+set -l sdk (go list -m -f '{{.Dir}}' github.com/AlonaBot/AlonaBot)
+env GOTOOLCHAIN=(go env GOVERSION) go -C "$sdk" install ./cmd/alonabot
 alonabot run . --data-dir ./data
 ```
 
