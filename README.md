@@ -20,7 +20,7 @@
 
 ## Install
 
-Once the plugin has been released and listed, install **Web Search** from **Plugins → Store** in WebUI. A stable package on [GitHub Releases](https://github.com/AlonaBot/alonabot-plugin-websearch/releases) is enough to install directly from the repository, even before the store lists it:
+Install **Web Search** from **Plugins → Store** in WebUI, or install the latest [GitHub Release](https://github.com/AlonaBot/alonabot-plugin-websearch/releases) from the command line:
 
 ```sh
 alonabot install --source AlonaBot/alonabot-plugin-websearch --yes
