@@ -6,10 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
 	"sync"
+
+	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 )
 
 const (
@@ -87,11 +90,11 @@ func (e *Engine) Search(ctx context.Context, settings Settings, query string) (R
 	}
 	if settings.Provider != SearXNG {
 		if len(settings.Keys) == 0 {
-			return result, fmt.Errorf("%s API keys are not configured", settings.Provider)
+			return result, errcode.FailedPrecondition.Errorf("%s API keys are not configured", settings.Provider)
 		}
 		for _, key := range settings.Keys {
 			if strings.TrimSpace(key) == "" {
-				return result, fmt.Errorf("%s API keys must not be blank", settings.Provider)
+				return result, errcode.FailedPrecondition.Errorf("%s API keys must not be blank", settings.Provider)
 			}
 		}
 	}
@@ -125,11 +128,11 @@ func (e *Engine) Search(ctx context.Context, settings Settings, query string) (R
 			return result, errors.Join(append(failures, ctx.Err())...)
 		}
 		if len(result.Results) > 0 || attempt >= settings.MaxRetries {
-			return result, errors.Join(failures...)
+			return result, failed(settings.Provider, outcome, failures)
 		}
 		next, ok := nextAttempt(selected, outcome, settings.Keys, key, current, blocked)
 		if !ok {
-			return result, errors.Join(failures...)
+			return result, failed(settings.Provider, outcome, failures)
 		}
 		current = next
 		if outcome.temporary() {
@@ -138,6 +141,19 @@ func (e *Engine) Search(ctx context.Context, settings Settings, query string) (R
 			}
 		}
 	}
+}
+
+// failed 将全部尝试的脱敏原因写入日志，并附上可告知调用方的概要；概要不含服务返回的正文。
+func failed(provider string, outcome attemptOutcome, failures []error) error {
+	cause := errors.Join(failures...)
+	slog.Error("web search failed", "provider", provider, "error", cause)
+	summary := errcode.Unavailable.Errorf("%s returned an unexpected response", provider)
+	if outcome.networkFailure {
+		summary = errcode.Unavailable.Errorf("connection to %s failed", provider)
+	} else if outcome.status < http.StatusOK || outcome.status >= http.StatusMultipleChoices {
+		summary = errcode.Unavailable.Errorf("%s returned HTTP %d", provider, outcome.status)
+	}
+	return errors.Join(summary, cause)
 }
 
 // nextKey 为一次搜索原子选择起始 Key，使并发请求共享轮询顺序。
