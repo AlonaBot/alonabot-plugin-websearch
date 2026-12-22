@@ -23,7 +23,7 @@
 在 WebUI 的 **插件 → 商店** 搜索 **Web Search** 安装，也可以用命令行安装 [GitHub Releases](https://github.com/AlonaBot/alonabot-plugin-websearch/releases) 上的最新正式版：
 
 ```sh
-alonabot install --source AlonaBot/alonabot-plugin-websearch --yes
+alonabot plugin install --source AlonaBot/alonabot-plugin-websearch --yes
 ```
 
 插件 ID：`alonabot-plugin-websearch`。需要已安装 AlonaBot Agent，并为会话配置可调用工具的模型。此版本需要支持**组件协议 3.0** 的 Core，请成套升级 Core 和全部组件，不能混用协议 2 的包。

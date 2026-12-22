@@ -23,7 +23,7 @@
 Install **Web Search** from **Plugins → Store** in WebUI, or install the latest [GitHub Release](https://github.com/AlonaBot/alonabot-plugin-websearch/releases) from the command line:
 
 ```sh
-alonabot install --source AlonaBot/alonabot-plugin-websearch --yes
+alonabot plugin install --source AlonaBot/alonabot-plugin-websearch --yes
 ```
 
 Plugin ID: `alonabot-plugin-websearch`. Install AlonaBot Agent and configure a model that supports tool calls for the session. This version requires Core with **component protocol 3.0**; upgrade Core and all components together, because protocol 2 packages cannot run on this Core.
