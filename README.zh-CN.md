@@ -20,7 +20,7 @@
 
 ## 安装
 
-插件发布并上架后，可在 WebUI 的 **插件 → 商店** 搜索 **Web Search** 安装。只要 [GitHub Releases](https://github.com/AlonaBot/alonabot-plugin-websearch/releases) 有正式发布包，即使还没上架，也可以直接从仓库安装：
+在 WebUI 的 **插件 → 商店** 搜索 **Web Search** 安装，也可以用命令行安装 [GitHub Releases](https://github.com/AlonaBot/alonabot-plugin-websearch/releases) 上的最新正式版：
 
 ```sh
 alonabot install --source AlonaBot/alonabot-plugin-websearch --yes
