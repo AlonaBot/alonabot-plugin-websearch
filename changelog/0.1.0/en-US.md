@@ -6,4 +6,4 @@
 
 ## Fixed
 
-- Fixed a plugin installation failure caused by a symbolic link in the GitHub source archive. (#PRNUM)
+- Fixed a plugin installation failure caused by a symbolic link in the GitHub source archive. (#4)
