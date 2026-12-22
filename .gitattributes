@@ -1,0 +1,3 @@
+# 维护用的符号链接与子模块不进入 GitHub 源码归档；Core 从源码安装时拒绝符号链接。
+/.agents export-ignore
+/.shared export-ignore
