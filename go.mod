@@ -2,9 +2,10 @@ module github.com/AlonaBot/alonabot-plugin-websearch
 
 go 1.27.3
 
-require github.com/AlonaBot/AlonaBot v0.6.2-0.20261222142313-1b098ab93be0
+require github.com/AlonaBot/AlonaBot v0.6.2-0.20261223234750-11ae9a3ad013
 
 require (
+	github.com/Masterminds/semver/v3 v3.5.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/google/uuid v1.6.0 // indirect
