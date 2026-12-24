@@ -87,11 +87,11 @@ func TestWebSearch(t *testing.T) {
 					return err
 				}
 				var result search.Response
-				if err := json.Unmarshal(output, &result); err != nil {
+				if err := json.Unmarshal(output.Content, &result); err != nil {
 					return err
 				}
 				if result.Provider != scenario.provider || result.Query != query || len(result.Results) != 1 || result.Results[0].Index != 1 || result.Results[0].Snippet != "Summary" || result.Results[0].Content != scenario.content {
-					return fmt.Errorf("unexpected search result: %s", output)
+					return fmt.Errorf("unexpected search result: %s", output.Content)
 				}
 				for iteration := 1; iteration <= 2; iteration++ {
 					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](PluginID+"/agent.hook.beforerequest."+citationHook).Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
