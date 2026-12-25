@@ -29,7 +29,7 @@ git push origin v0.1.0
 
 ## 自动发布
 
-推送 `v*` 标签触发 [.github/workflows/release.yml](../../../.github/workflows/release.yml)。工作流使用 `go.mod` 锁定的 SDK 构建 CLI，运行测试、vet 与 `alonabot check .`，再调用 [scripts/release.sh](../../../scripts/release.sh)：
+推送 `v*` 标签触发 [.github/workflows/release.yml](../../../.github/workflows/release.yml)。工作流先运行含 race 测试的完整组件检查，再使用 `go.mod` 锁定的 SDK 构建 CLI 并调用 [scripts/release.sh](../../../scripts/release.sh)：
 
 ```fish
 bash scripts/release.sh v0.1.0 AlonaBot/alonabot-plugin-websearch
