@@ -2,7 +2,7 @@ module github.com/AlonaBot/alonabot-plugin-websearch
 
 go 1.27.5
 
-require github.com/AlonaBot/AlonaBot v0.6.2-0.20261226075012-1919954dff06
+require github.com/AlonaBot/AlonaBot v0.7.0
 
 require (
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
