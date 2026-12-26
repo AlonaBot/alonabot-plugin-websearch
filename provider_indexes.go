@@ -1,4 +1,4 @@
-package search
+package websearch
 
 import (
 	"context"
@@ -14,17 +14,17 @@ const (
 	serperKeyHeader = "X-API-KEY"
 )
 
-// serperRequest 映射 Serper 搜索请求的 q 字段。
+// serperRequest 映射 providerSerper 搜索请求的 q 字段。
 type serperRequest struct {
 	Query string `json:"q"`
 }
 
-// bing 通过 SerpApi 的 Bing 引擎读取自然搜索结果。
+// bing 通过 SerpApi 的 providerBing 引擎读取自然搜索结果。
 type bing struct{}
 
-// request 使用标准 URL 编码构造 Bing 搜索参数。
+// request 使用标准 URL 编码构造 providerBing 搜索参数。
 func (bing) request(ctx context.Context, query, key string) (*http.Request, error) {
-	address := bingEndpoint + "?" + url.Values{"q": {query}, "engine": {Bing}, "api_key": {key}}.Encode()
+	address := bingEndpoint + "?" + url.Values{"q": {query}, "engine": {providerBing}, "api_key": {key}}.Encode()
 	return http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 }
 
@@ -37,11 +37,11 @@ func (bing) decode(body []byte) (Response, error) {
 			Status string `json:"status"`
 		} `json:"search_metadata"`
 	}
-	if err := decodeJSON(Bing, body, &payload); err != nil {
+	if err := decodeJSON(providerBing, body, &payload); err != nil {
 		return Response{}, err
 	}
 	result := sources(payload.Results)
-	if err := apiError(Bing, payload.Error, body); err != nil {
+	if err := apiError(providerBing, payload.Error, body); err != nil {
 		return result, err
 	}
 	if payload.Metadata.Status != "Success" {
@@ -55,15 +55,15 @@ func (bing) keyFailure(status int) bool {
 	return status == http.StatusUnauthorized || status == http.StatusForbidden || status == http.StatusPaymentRequired
 }
 
-// serper 适配 Serper Google Search。
+// serper 适配 providerSerper Google Search。
 type serper struct{}
 
-// request 构造使用 X-API-KEY 的 Serper 搜索请求。
+// request 构造使用 X-API-KEY 的 providerSerper 搜索请求。
 func (serper) request(ctx context.Context, query, key string) (*http.Request, error) {
 	return jsonRequest(ctx, serperEndpoint, serperRequest{Query: query}, key, serperKeyHeader)
 }
 
-// decode 读取 Serper 自然结果，并识别业务错误或无效响应。
+// decode 读取 providerSerper 自然结果，并识别业务错误或无效响应。
 func (serper) decode(body []byte) (Response, error) {
 	var payload struct {
 		Results    []source        `json:"organic"`
@@ -71,11 +71,11 @@ func (serper) decode(body []byte) (Response, error) {
 		Message    string          `json:"message"`
 		Parameters json.RawMessage `json:"searchParameters"`
 	}
-	if err := decodeJSON(Serper, body, &payload); err != nil {
+	if err := decodeJSON(providerSerper, body, &payload); err != nil {
 		return Response{}, err
 	}
 	result := sources(payload.Results)
-	if err := apiError(Serper, payload.Error, body); err != nil {
+	if err := apiError(providerSerper, payload.Error, body); err != nil {
 		return result, err
 	}
 	if payload.Message != "" || (payload.Results == nil && len(payload.Parameters) == 0) {
@@ -84,7 +84,7 @@ func (serper) decode(body []byte) (Response, error) {
 	return result, nil
 }
 
-// keyFailure 判断 Serper 鉴权与额度错误。
+// keyFailure 判断 providerSerper 鉴权与额度错误。
 func (serper) keyFailure(status int) bool {
 	return status == http.StatusUnauthorized || status == http.StatusForbidden || status == http.StatusPaymentRequired
 }
@@ -92,7 +92,7 @@ func (serper) keyFailure(status int) bool {
 // searxng 适配用户配置的 JSON Search API。
 type searxng struct{ endpoint string }
 
-// request 构造 SearXNG JSON 查询，保留实例的部署路径前缀。
+// request 构造 providerSearXNG JSON 查询，保留实例的部署路径前缀。
 func (s searxng) request(ctx context.Context, query, _ string) (*http.Request, error) {
 	address, err := url.Parse(s.endpoint)
 	if err != nil {
@@ -105,13 +105,13 @@ func (s searxng) request(ctx context.Context, query, _ string) (*http.Request, e
 	return http.NewRequestWithContext(ctx, http.MethodGet, address.String(), nil)
 }
 
-// decode 读取 SearXNG 来源和上游引擎的部分失败说明。
+// decode 读取 providerSearXNG 来源和上游引擎的部分失败说明。
 func (searxng) decode(body []byte) (Response, error) {
 	var payload struct {
 		Results      []source        `json:"results"`
 		Unresponsive json.RawMessage `json:"unresponsive_engines"`
 	}
-	if err := decodeJSON(SearXNG, body, &payload); err != nil {
+	if err := decodeJSON(providerSearXNG, body, &payload); err != nil {
 		return Response{}, err
 	}
 	result := sources(payload.Results)
@@ -124,5 +124,5 @@ func (searxng) decode(body []byte) (Response, error) {
 	return result, nil
 }
 
-// keyFailure 对无 Key 的 SearXNG 保留 HTTP 配置与实例错误。
+// keyFailure 对无 Key 的 providerSearXNG 保留 HTTP 配置与实例错误。
 func (searxng) keyFailure(int) bool { return false }

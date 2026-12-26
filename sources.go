@@ -1,4 +1,4 @@
-package search
+package websearch
 
 import (
 	"encoding/json"
@@ -18,7 +18,7 @@ type source struct {
 	RawContent  string `json:"raw_content"`
 }
 
-// sources 保留摘要与正文的不同语义，避免 Tavily 内容同时重复出现在两处。
+// sources 保留摘要与正文的不同语义，避免 providerTavily 内容同时重复出现在两处。
 func sources(entries []source) Response {
 	response := Response{Results: make([]Result, 0, len(entries))}
 	for _, entry := range entries {

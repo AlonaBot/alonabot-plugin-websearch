@@ -1,4 +1,4 @@
-package search
+package websearch
 
 import (
 	"errors"
@@ -22,7 +22,7 @@ type attemptOutcome struct {
 }
 
 // execute 读取、关闭并解码一次响应，同时保留非成功状态的部分结果。
-func (e *Engine) execute(request *http.Request, selected strategy, provider string) (outcome attemptOutcome) {
+func (e *searchEngine) execute(request *http.Request, selected strategy, provider string) (outcome attemptOutcome) {
 	response, err := e.client.Do(request)
 	networkFailure := err != nil
 	status := 0

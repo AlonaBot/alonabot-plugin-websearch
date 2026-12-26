@@ -1,4 +1,4 @@
-package search
+package websearch
 
 import (
 	"fmt"
@@ -7,20 +7,20 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 )
 
-// selectStrategy 选择已声明的提供商，检查 SearXNG 外部地址的协议与主机。
-func selectStrategy(settings Settings) (strategy, error) {
+// selectStrategy 选择已声明的提供商，检查 providerSearXNG 外部地址的协议与主机。
+func selectStrategy(settings searchSettings) (strategy, error) {
 	switch settings.Provider {
-	case Firecrawl:
+	case providerFirecrawl:
 		return firecrawl{}, nil
-	case Tavily:
+	case providerTavily:
 		return tavily{}, nil
-	case DeepSeek:
+	case providerDeepSeek:
 		return deepseek{}, nil
-	case Bing:
+	case providerBing:
 		return bing{}, nil
-	case Serper:
+	case providerSerper:
 		return serper{}, nil
-	case SearXNG:
+	case providerSearXNG:
 		address, err := url.Parse(settings.BaseURL)
 		if err != nil {
 			return nil, fmt.Errorf("parse searxng_base_url: %w", err)

@@ -2,7 +2,7 @@
 
 [简体中文](../zh-CN/development.md)
 
-The root New in plugin.go registers the tool and citation hook. In internal/search, search.go orchestrates requests, attempt.go executes an HTTP attempt, retry.go decides key rotation and wait periods, provider_*.go maps wire protocols, and sources.go normalizes results.
+The root New in plugin.go registers the tool and citation hook. In the root package, search.go orchestrates requests, attempt.go executes an HTTP attempt, retry.go decides key rotation and wait periods, provider_*.go maps wire protocols, and sources.go normalizes results.
 
 At the repository root, use the SDK pinned in go.mod:
 

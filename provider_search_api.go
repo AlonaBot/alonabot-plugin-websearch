@@ -1,4 +1,4 @@
-package search
+package websearch
 
 import (
 	"context"
@@ -17,10 +17,10 @@ const (
 	tavilySpendingStatus    = 433
 )
 
-// firecrawl 适配 Firecrawl v2 Web Search。
+// firecrawl 适配 providerFirecrawl v2 Web Search。
 type firecrawl struct{}
 
-// request 构造 Firecrawl 搜索请求。
+// request 构造 providerFirecrawl 搜索请求。
 func (firecrawl) request(ctx context.Context, query, key string) (*http.Request, error) {
 	return jsonRequest(ctx, firecrawlEndpoint, queryRequest{Query: query}, key, authorizationHeader)
 }
@@ -34,7 +34,7 @@ func (firecrawl) decode(body []byte) (Response, error) {
 		} `json:"data"`
 		Warning string `json:"warning"`
 	}
-	if err := decodeJSON(Firecrawl, body, &payload); err != nil {
+	if err := decodeJSON(providerFirecrawl, body, &payload); err != nil {
 		return Response{}, err
 	}
 	result := sources(payload.Data.Web)
@@ -48,30 +48,30 @@ func (firecrawl) decode(body []byte) (Response, error) {
 	return result, nil
 }
 
-// keyFailure 判断 Firecrawl 鉴权与账户额度错误。
+// keyFailure 判断 providerFirecrawl 鉴权与账户额度错误。
 func (firecrawl) keyFailure(status int) bool {
 	return status == http.StatusUnauthorized || status == http.StatusForbidden || status == http.StatusPaymentRequired
 }
 
-// tavily 适配 Tavily Search。
+// tavily 适配 providerTavily Search。
 type tavily struct{}
 
-// request 构造 Tavily 搜索请求。
+// request 构造 providerTavily 搜索请求。
 func (tavily) request(ctx context.Context, query, key string) (*http.Request, error) {
 	return jsonRequest(ctx, tavilyEndpoint, queryRequest{Query: query}, key, authorizationHeader)
 }
 
-// decode 读取 Tavily 摘要和可用的 raw_content。
+// decode 读取 providerTavily 摘要和可用的 raw_content。
 func (tavily) decode(body []byte) (Response, error) {
 	var payload struct {
 		Results []source        `json:"results"`
 		Error   json.RawMessage `json:"error"`
 	}
-	if err := decodeJSON(Tavily, body, &payload); err != nil {
+	if err := decodeJSON(providerTavily, body, &payload); err != nil {
 		return Response{}, err
 	}
 	result := sources(payload.Results)
-	if err := apiError(Tavily, payload.Error, body); err != nil {
+	if err := apiError(providerTavily, payload.Error, body); err != nil {
 		return result, err
 	}
 	if payload.Results == nil {
@@ -80,15 +80,15 @@ func (tavily) decode(body []byte) (Response, error) {
 	return result, nil
 }
 
-// keyFailure 判断 Tavily 鉴权、Key 配额与支出上限错误。
+// keyFailure 判断 providerTavily 鉴权、Key 配额与支出上限错误。
 func (tavily) keyFailure(status int) bool {
 	return status == http.StatusUnauthorized || status == http.StatusForbidden || status == tavilyQuotaStatus || status == tavilySpendingStatus
 }
 
-// deepseek 适配独立 DeepSeek Search API。
+// deepseek 适配独立 providerDeepSeek Search API。
 type deepseek struct{}
 
-// request 遵循 DeepSeek 搜索表达式的 Unicode 字符上限。
+// request 遵循 providerDeepSeek 搜索表达式的 Unicode 字符上限。
 func (deepseek) request(ctx context.Context, query, key string) (*http.Request, error) {
 	if utf8.RuneCountInString(query) > deepseekQueryCharacters {
 		return nil, fmt.Errorf("deepseek query must contain at most %d Unicode characters", deepseekQueryCharacters)
@@ -102,11 +102,11 @@ func (deepseek) decode(body []byte) (Response, error) {
 		Results []source        `json:"results"`
 		Error   json.RawMessage `json:"error"`
 	}
-	if err := decodeJSON(DeepSeek, body, &payload); err != nil {
+	if err := decodeJSON(providerDeepSeek, body, &payload); err != nil {
 		return Response{}, err
 	}
 	result := sources(payload.Results)
-	if err := apiError(DeepSeek, payload.Error, body); err != nil {
+	if err := apiError(providerDeepSeek, payload.Error, body); err != nil {
 		return result, err
 	}
 	if payload.Results == nil {
@@ -115,7 +115,7 @@ func (deepseek) decode(body []byte) (Response, error) {
 	return result, nil
 }
 
-// keyFailure 判断 DeepSeek 鉴权与余额错误。
+// keyFailure 判断 providerDeepSeek 鉴权与余额错误。
 func (deepseek) keyFailure(status int) bool {
 	return status == http.StatusUnauthorized || status == http.StatusPaymentRequired
 }

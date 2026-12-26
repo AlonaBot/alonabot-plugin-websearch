@@ -13,18 +13,17 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/agent/hook"
 	"github.com/AlonaBot/AlonaBot/sdk/rpc"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
 )
 
 // TestWebSearch 通过真实 Core、SDK 工具与 Hook RPC 验证六种 HTTP 搜索协议。
 func TestWebSearch(t *testing.T) {
 	for _, scenario := range []struct{ provider, method, path, body, content string }{
-		{search.Firecrawl, http.MethodPost, "/v2/search", `{"success":true,"data":{"web":[{"title":"Source","url":"https://example.com/article","description":"Summary","markdown":"Full"}]},"warning":"Partial scrape"}`, "Full"},
-		{search.Tavily, http.MethodPost, "/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary","raw_content":"Full"}]}`, "Full"},
-		{search.DeepSeek, http.MethodPost, "/v1/tools/search", `{"results":[{"title":"Source","url":"https://example.com/article","summary":"Summary","snippet":"Short","content":"Full"}]}`, "Full"},
-		{search.Bing, http.MethodGet, "/search.json", `{"search_metadata":{"status":"Success"},"organic_results":[{"title":"Source","link":"https://example.com/article","snippet":"Summary"}]}`, ""},
-		{search.Serper, http.MethodPost, "/search", `{"organic":[{"title":"Source","link":"https://example.com/article","snippet":"Summary"}]}`, ""},
-		{search.SearXNG, http.MethodGet, "/instance/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary"}]}`, ""},
+		{providerFirecrawl, http.MethodPost, "/v2/search", `{"success":true,"data":{"web":[{"title":"Source","url":"https://example.com/article","description":"Summary","markdown":"Full"}]},"warning":"Partial scrape"}`, "Full"},
+		{providerTavily, http.MethodPost, "/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary","raw_content":"Full"}]}`, "Full"},
+		{providerDeepSeek, http.MethodPost, "/v1/tools/search", `{"results":[{"title":"Source","url":"https://example.com/article","summary":"Summary","snippet":"Short","content":"Full"}]}`, "Full"},
+		{providerBing, http.MethodGet, "/search.json", `{"search_metadata":{"status":"Success"},"organic_results":[{"title":"Source","link":"https://example.com/article","snippet":"Summary"}]}`, ""},
+		{providerSerper, http.MethodPost, "/search", `{"organic":[{"title":"Source","link":"https://example.com/article","snippet":"Summary"}]}`, ""},
+		{providerSearXNG, http.MethodGet, "/instance/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary"}]}`, ""},
 	} {
 		t.Run(scenario.provider, func(t *testing.T) {
 			const query = "AlonaBot site:github.com 中文 & release"
@@ -40,7 +39,7 @@ func TestWebSearch(t *testing.T) {
 						t.Error(err)
 					}
 					actual = input["query"]
-					if scenario.provider == search.Serper {
+					if scenario.provider == providerSerper {
 						actual = input["q"]
 						if r.Header.Get("X-API-KEY") != key {
 							t.Error("missing Serper key")
@@ -50,10 +49,10 @@ func TestWebSearch(t *testing.T) {
 					}
 				} else {
 					actual = r.URL.Query().Get("q")
-					if scenario.provider == search.Bing && (r.URL.Query().Get("api_key") != key || r.URL.Query().Get("engine") != search.Bing) {
+					if scenario.provider == providerBing && (r.URL.Query().Get("api_key") != key || r.URL.Query().Get("engine") != providerBing) {
 						t.Error("missing Bing engine or key")
 					}
-					if scenario.provider == search.SearXNG && r.URL.Query().Get("format") != "json" {
+					if scenario.provider == providerSearXNG && r.URL.Query().Get("format") != "json" {
 						t.Error("missing SearXNG format")
 					}
 				}
@@ -68,7 +67,7 @@ func TestWebSearch(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			engine := search.New(&http.Client{Transport: fixtureTransport{address: address, next: http.DefaultTransport}})
+			engine := newSearchEngine(&http.Client{Transport: fixtureTransport{address: address, next: http.DefaultTransport}})
 			p := newPlugin(engine)
 			p.Command("probe").Handle(func(c *sdk.CommandContext) error {
 				tools, err := tool.List(c)
@@ -86,7 +85,7 @@ func TestWebSearch(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				var result search.Response
+				var result Response
 				if err := json.Unmarshal(output.Content, &result); err != nil {
 					return err
 				}

@@ -1,5 +1,4 @@
-// Package search 执行提供商策略、并发安全的 Key 轮询和有界重试。
-package search
+package websearch
 
 import (
 	"context"
@@ -16,18 +15,18 @@ import (
 )
 
 const (
-	// Firecrawl 选择 Firecrawl Search API。
-	Firecrawl = "firecrawl"
-	// Tavily 选择 Tavily Search API。
-	Tavily = "tavily"
-	// DeepSeek 选择 DeepSeek 独立 Search API。
-	DeepSeek = "deepseek"
-	// Bing 选择 SerpApi 的 Bing 引擎。
-	Bing = "bing"
-	// Serper 选择 Serper Google Search API。
-	Serper = "serper"
-	// SearXNG 选择开放 JSON 搜索的 SearXNG 实例。
-	SearXNG = "searxng"
+	// providerFirecrawl 选择 providerFirecrawl Search API。
+	providerFirecrawl = "firecrawl"
+	// providerTavily 选择 providerTavily Search API。
+	providerTavily = "tavily"
+	// providerDeepSeek 选择 providerDeepSeek 独立 Search API。
+	providerDeepSeek = "deepseek"
+	// providerBing 选择 SerpApi 的 providerBing 引擎。
+	providerBing = "bing"
+	// providerSerper 选择 providerSerper Google Search API。
+	providerSerper = "serper"
+	// providerSearXNG 选择开放 JSON 搜索的 providerSearXNG 实例。
+	providerSearXNG = "searxng"
 )
 
 // Result 保留一个来源的搜索摘要和提供商已返回的正文。
@@ -47,16 +46,16 @@ type Response struct {
 	Warning  string   `json:"warning,omitempty"`
 }
 
-// Settings 指定搜索提供商、全局凭据和首次请求后的重试预算。
-type Settings struct {
+// searchSettings 指定搜索提供商、全局凭据和首次请求后的重试预算。
+type searchSettings struct {
 	Provider   string
 	Keys       []string
 	BaseURL    string
 	MaxRetries int
 }
 
-// Engine 共享 HTTP 连接，并通过 mutex 保护各提供商的轮询游标。
-type Engine struct {
+// searchEngine 共享 HTTP 连接，并通过 mutex 保护各提供商的轮询游标。
+type searchEngine struct {
 	client  *http.Client
 	mutex   sync.Mutex
 	cursors map[string]uint64
@@ -69,13 +68,13 @@ type strategy interface {
 	keyFailure(int) bool
 }
 
-// New 创建独立轮询状态，HTTP 客户端的期限由调用上下文控制。
-func New(client *http.Client) *Engine {
-	return &Engine{client: client, cursors: make(map[string]uint64)}
+// newSearchEngine 创建独立轮询状态，HTTP 客户端的期限由调用上下文控制。
+func newSearchEngine(client *http.Client) *searchEngine {
+	return &searchEngine{client: client, cursors: make(map[string]uint64)}
 }
 
 // Search 在同一预算中处理 Key 切换和临时错误，部分结果与错误一起返回。
-func (e *Engine) Search(ctx context.Context, settings Settings, query string) (Response, error) {
+func (e *searchEngine) Search(ctx context.Context, settings searchSettings, query string) (Response, error) {
 	// 1. 在工具输入与配置边界确认实际可执行的提供商。
 	result := Response{Provider: settings.Provider, Query: query, Results: []Result{}}
 	if strings.TrimSpace(query) == "" {
@@ -88,7 +87,7 @@ func (e *Engine) Search(ctx context.Context, settings Settings, query string) (R
 	if settings.MaxRetries < 0 {
 		return result, errors.New("max_retries must be non-negative")
 	}
-	if settings.Provider != SearXNG {
+	if settings.Provider != providerSearXNG {
 		if len(settings.Keys) == 0 {
 			return result, errcode.FailedPrecondition.Errorf("%s API keys are not configured", settings.Provider)
 		}
@@ -157,7 +156,7 @@ func failed(provider string, outcome attemptOutcome, failures []error) error {
 }
 
 // nextKey 为一次搜索原子选择起始 Key，使并发请求共享轮询顺序。
-func (e *Engine) nextKey(provider string, count int) int {
+func (e *searchEngine) nextKey(provider string, count int) int {
 	e.mutex.Lock()
 	defer e.mutex.Unlock()
 	index := int(e.cursors[provider] % uint64(count))
