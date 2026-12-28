@@ -16,7 +16,11 @@ const (
 
 // BeforeRequest 在启用引用时为本次请求更新来源标注规则。
 func BeforeRequest(c *sdk.AgentHookContext, _ hook.RequestInput) (hook.RequestPatch, error) {
-	if !config.ShowCitations(c.Config()) {
+	var options config.Citations
+	if err := c.Config().Bind(&options); err != nil {
+		return hook.RequestPatch{}, err
+	}
+	if !options.Enabled || !options.ShowCitations {
 		return hook.RequestPatch{}, nil
 	}
 	return hook.RequestPatch{Injections: []hook.InjectionChange{{Op: hook.Upsert, Key: Hook, Scope: hook.Request, Text: Prompt}}}, nil

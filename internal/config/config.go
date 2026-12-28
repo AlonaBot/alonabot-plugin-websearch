@@ -7,36 +7,43 @@ import (
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
 )
 
-const (
-	enabledField        = "enabled"
-	providerField       = "provider"
-	citationsField      = "show_citations"
-	retriesField        = "max_retries"
-	keysSuffix          = "_api_keys"
-	keyField            = "api_key"
-	searxngAddressField = "searxng_base_url"
-)
+// Citations 只绑定引用 Hook 使用的两个开关。
+type Citations struct {
+	Enabled       bool
+	ShowCitations bool
+}
 
-// Enabled 读取当前 Profile 的搜索开关。
-func Enabled(values config.Config) bool { return values.Bool(enabledField) }
-
-// ShowCitations 仅在搜索启用时读取引用开关。
-func ShowCitations(values config.Config) bool { return Enabled(values) && values.Bool(citationsField) }
-
-// Provider 返回当前 Profile 选择的搜索服务。
-func Provider(values config.Config) string { return values.String(providerField) }
-
-// Settings 读取当前 Profile 的搜索选项和全局凭据列表。
-func Settings(values config.Config) search.Settings {
-	selected := Provider(values)
-	result := search.Settings{Provider: selected, MaxRetries: int(values.Int(retriesField))}
-	switch selected {
+// Search 从本次调用的配置视图读取搜索选项，仅在启用时读取所选服务的凭据。
+func Search(values config.Config) (search.Settings, bool, error) {
+	var options struct {
+		Enabled    bool
+		Provider   string
+		MaxRetries int
+	}
+	if err := values.Bind(&options); err != nil {
+		return search.Settings{}, false, err
+	}
+	settings := search.Settings{Provider: options.Provider, MaxRetries: options.MaxRetries}
+	if !options.Enabled {
+		return settings, false, nil
+	}
+	switch options.Provider {
 	case provider.SearXNG:
-		result.BaseURL = values.String(searxngAddressField)
+		var instance struct {
+			BaseURL string `config:"searxng_base_url"`
+		}
+		if err := values.Bind(&instance); err != nil {
+			return settings, true, err
+		}
+		settings.BaseURL = instance.BaseURL
 	case provider.Firecrawl, provider.Tavily, provider.DeepSeek, provider.Bing, provider.Serper:
-		for _, entry := range values.Objects(selected + keysSuffix) {
-			result.Keys = append(result.Keys, entry.String(keyField))
+		for _, entry := range values.Objects(options.Provider + "_api_keys") {
+			var credential struct{ APIKey string }
+			if err := entry.Bind(&credential); err != nil {
+				return settings, true, err
+			}
+			settings.Keys = append(settings.Keys, credential.APIKey)
 		}
 	}
-	return result
+	return settings, true, nil
 }

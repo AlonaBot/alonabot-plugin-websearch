@@ -33,10 +33,14 @@ func newPlugin(engine *search.Engine) *sdk.Plugin {
 	p.Tool("web_search").Description("Search the web for current information and return source titles, URLs, summaries and available content").
 		Effect(tool.ReadOnly).Permission(caller.Any).DefaultPolicy(tool.DefaultAllow).
 		Handle(func(c *sdk.ToolContext, input SearchInput) (provider.Response, error) {
-			if !config.Enabled(c.Config()) {
-				return provider.Response{Provider: config.Provider(c.Config()), Query: input.Query, Results: []provider.Result{}}, errcode.FailedPrecondition.New("web search is disabled")
+			settings, enabled, err := config.Search(c.Config())
+			if err != nil {
+				return provider.Response{}, err
 			}
-			return engine.Search(c, config.Settings(c.Config()), input.Query)
+			if !enabled {
+				return provider.Response{Provider: settings.Provider, Query: input.Query, Results: []provider.Result{}}, errcode.FailedPrecondition.New("web search is disabled")
+			}
+			return engine.Search(c, settings, input.Query)
 		})
 	p.AgentHook(hook.BeforeRequest, citation.Hook).Handle(citation.BeforeRequest)
 	return p
