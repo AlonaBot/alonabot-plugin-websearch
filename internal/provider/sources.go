@@ -1,12 +1,12 @@
-package search
+package provider
 
 import (
 	"encoding/json"
 	"fmt"
 )
 
-// source 读取六种提供商实际返回的来源字段。
-type source struct {
+// Source 读取六种提供商实际返回的来源字段。
+type Source struct {
 	Title       string `json:"title"`
 	URL         string `json:"url"`
 	Link        string `json:"link"`
@@ -18,8 +18,8 @@ type source struct {
 	RawContent  string `json:"raw_content"`
 }
 
-// sources 保留摘要与正文的不同语义，避免 Tavily 内容同时重复出现在两处。
-func sources(entries []source) Response {
+// Sources 保留摘要与正文的不同语义，避免 Tavily 内容同时重复出现在两处。
+func Sources(entries []Source) Response {
 	response := Response{Results: make([]Result, 0, len(entries))}
 	for _, entry := range entries {
 		address := entry.URL
@@ -47,8 +47,8 @@ func sources(entries []source) Response {
 	return response
 }
 
-// apiError 保留成功 HTTP 状态下提供商返回的业务错误全文。
-func apiError(provider string, raw json.RawMessage, body []byte) error {
+// APIError 保留成功 HTTP 状态下提供商返回的业务错误全文。
+func APIError(provider string, raw json.RawMessage, body []byte) error {
 	if len(raw) == 0 || string(raw) == "null" || string(raw) == `""` {
 		return nil
 	}

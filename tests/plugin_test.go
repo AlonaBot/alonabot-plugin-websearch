@@ -1,4 +1,4 @@
-package websearch
+package tests
 
 import (
 	"encoding/json"
@@ -13,18 +13,24 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/agent/hook"
 	"github.com/AlonaBot/AlonaBot/sdk/rpc"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
+	"github.com/AlonaBot/alonabot-plugin-websearch"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
 )
+
+// searchScenario 描述提供商的请求约定、模拟响应和预期正文。
+type searchScenario struct{ provider, method, path, body, content string }
 
 // TestWebSearch 通过真实 Core、SDK 工具与 Hook RPC 验证六种 HTTP 搜索协议。
 func TestWebSearch(t *testing.T) {
-	for _, scenario := range []struct{ provider, method, path, body, content string }{
-		{search.Firecrawl, http.MethodPost, "/v2/search", `{"success":true,"data":{"web":[{"title":"Source","url":"https://example.com/article","description":"Summary","markdown":"Full"}]},"warning":"Partial scrape"}`, "Full"},
-		{search.Tavily, http.MethodPost, "/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary","raw_content":"Full"}]}`, "Full"},
-		{search.DeepSeek, http.MethodPost, "/v1/tools/search", `{"results":[{"title":"Source","url":"https://example.com/article","summary":"Summary","snippet":"Short","content":"Full"}]}`, "Full"},
-		{search.Bing, http.MethodGet, "/search.json", `{"search_metadata":{"status":"Success"},"organic_results":[{"title":"Source","link":"https://example.com/article","snippet":"Summary"}]}`, ""},
-		{search.Serper, http.MethodPost, "/search", `{"organic":[{"title":"Source","link":"https://example.com/article","snippet":"Summary"}]}`, ""},
-		{search.SearXNG, http.MethodGet, "/instance/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary"}]}`, ""},
+	const pluginID = "alonabot-plugin-websearch"
+
+	for _, scenario := range []searchScenario{
+		{provider.Firecrawl, http.MethodPost, "/v2/search", `{"success":true,"data":{"web":[{"title":"Source","url":"https://example.com/article","description":"Summary","markdown":"Full"}]},"warning":"Partial scrape"}`, "Full"},
+		{provider.Tavily, http.MethodPost, "/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary","raw_content":"Full"}]}`, "Full"},
+		{provider.DeepSeek, http.MethodPost, "/v1/tools/search", `{"results":[{"title":"Source","url":"https://example.com/article","summary":"Summary","snippet":"Short","content":"Full"}]}`, "Full"},
+		{provider.Bing, http.MethodGet, "/search.json", `{"search_metadata":{"status":"Success"},"organic_results":[{"title":"Source","link":"https://example.com/article","snippet":"Summary"}]}`, ""},
+		{provider.Serper, http.MethodPost, "/search", `{"organic":[{"title":"Source","link":"https://example.com/article","snippet":"Summary"}]}`, ""},
+		{provider.SearXNG, http.MethodGet, "/instance/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary"}]}`, ""},
 	} {
 		t.Run(scenario.provider, func(t *testing.T) {
 			const query = "AlonaBot site:github.com 中文 & release"
@@ -40,7 +46,7 @@ func TestWebSearch(t *testing.T) {
 						t.Error(err)
 					}
 					actual = input["query"]
-					if scenario.provider == search.Serper {
+					if scenario.provider == provider.Serper {
 						actual = input["q"]
 						if r.Header.Get("X-API-KEY") != key {
 							t.Error("missing Serper key")
@@ -50,10 +56,10 @@ func TestWebSearch(t *testing.T) {
 					}
 				} else {
 					actual = r.URL.Query().Get("q")
-					if scenario.provider == search.Bing && (r.URL.Query().Get("api_key") != key || r.URL.Query().Get("engine") != search.Bing) {
+					if scenario.provider == provider.Bing && (r.URL.Query().Get("api_key") != key || r.URL.Query().Get("engine") != provider.Bing) {
 						t.Error("missing Bing engine or key")
 					}
-					if scenario.provider == search.SearXNG && r.URL.Query().Get("format") != "json" {
+					if scenario.provider == provider.SearXNG && r.URL.Query().Get("format") != "json" {
 						t.Error("missing SearXNG format")
 					}
 				}
@@ -68,25 +74,29 @@ func TestWebSearch(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			engine := search.New(&http.Client{Transport: fixtureTransport{address: address, next: http.DefaultTransport}})
-			p := newPlugin(engine)
+			// 默认传输由整个测试进程共享，供应商场景须串行运行。
+			original := http.DefaultTransport
+			http.DefaultTransport = fixtureTransport{address: address, next: original}
+			t.Cleanup(func() { http.DefaultTransport = original })
+			p := websearch.New()
+
 			p.Command("probe").Handle(func(c *sdk.CommandContext) error {
 				tools, err := tool.List(c)
 				if err != nil {
 					return err
 				}
-				if len(tools) != 1 || tools[0].Name != PluginID+"/web_search" || tools[0].Effect != tool.ReadOnly {
+				if len(tools) != 1 || tools[0].Name != pluginID+"/web_search" || tools[0].Effect != tool.ReadOnly {
 					return fmt.Errorf("unexpected tool catalog: %+v", tools)
 				}
-				input, err := json.Marshal(SearchInput{Query: query})
+				input, err := json.Marshal(map[string]string{"query": query})
 				if err != nil {
 					return err
 				}
-				output, err := tool.Invoke(c, PluginID+"/web_search", input)
+				output, err := tool.Invoke(c, pluginID+"/web_search", input)
 				if err != nil {
 					return err
 				}
-				var result search.Response
+				var result provider.Response
 				if err := json.Unmarshal(output.Content, &result); err != nil {
 					return err
 				}
@@ -94,17 +104,17 @@ func TestWebSearch(t *testing.T) {
 					return fmt.Errorf("unexpected search result: %s", output.Content)
 				}
 				for iteration := 1; iteration <= 2; iteration++ {
-					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](PluginID+"/agent.hook.beforerequest."+citationHook).Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
+					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](pluginID+"/agent.hook.beforerequest.websearch_citations").Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
 					if err != nil {
 						return err
 					}
-					if len(patch.Injections) != 1 || patch.Injections[0].Text != citationPrompt || patch.Injections[0].Scope != hook.Request {
+					if len(patch.Injections) != 1 || patch.Injections[0].Text != "When using web search results to answer, cite the supporting source immediately after the relevant claim using a Markdown link. Use the source title and URL returned by the web search tool. Cite only sources that support the claim." || patch.Injections[0].Scope != hook.Request {
 						return fmt.Errorf("unexpected citation injection: %+v", patch.Injections)
 					}
 				}
 				return c.Reply("search and citation verified")
 			})
-			config, err := json.Marshal(map[string]any{"enabled": true, "provider": scenario.provider, "show_citations": true, scenario.provider + keysSuffix: []map[string]string{{keyField: key}}, searxngAddressField: server.URL + "/instance"})
+			config, err := json.Marshal(map[string]any{"enabled": true, "provider": scenario.provider, "show_citations": true, scenario.provider + "_api_keys": []map[string]string{{"api_key": key}}, "searxng_base_url": server.URL + "/instance"})
 			if err != nil {
 				t.Fatal(err)
 			}

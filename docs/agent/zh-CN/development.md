@@ -2,7 +2,7 @@
 
 [English](../en/development.md)
 
-源码入口是根目录的 New；plugin.go 注册工具和引用 Hook。internal/search 中，search.go 编排请求，attempt.go 执行单次 HTTP 操作，retry.go 管理切换和等待，provider_*.go 转换协议，sources.go 归一化来源。
+`plugin.go` 注册工具和引用 Hook，`internal/agent` 处理两者的回调。`internal/` 下，`config` 读取 Profile 配置和全局凭据，`search` 选择提供商并执行请求，`retry` 负责失败后的密钥切换与退避。各服务在 `provider/` 下使用独立子包，复用父包的协议处理函数与结果格式。
 
 在仓库根目录使用 go.mod 锁定的 SDK：
 
