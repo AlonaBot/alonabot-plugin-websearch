@@ -2,7 +2,7 @@
 
 [简体中文](../zh-CN/development.md)
 
-`plugin.go` registers the tool and citation hook. Under `internal/`, `config` reads Profile settings and global credentials, `citation` injects citation instructions, `search` selects the provider and executes requests, and `retry` handles key rotation after failures and backoff. Each service has its own subpackage under `provider/` and shares the parent package’s protocol helpers and result format.
+`plugin.go` registers the tool and citation hook. Under `internal/`, `config` reads Profile settings and global credentials, `search` selects the provider and executes requests, and `retry` handles key rotation after failures and backoff. Each service has its own subpackage under `provider/` and shares the parent package’s protocol helpers and result format.
 
 At the repository root, use the SDK pinned in go.mod:
 

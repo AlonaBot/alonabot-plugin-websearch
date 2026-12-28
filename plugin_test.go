@@ -13,7 +13,6 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/agent/hook"
 	"github.com/AlonaBot/AlonaBot/sdk/rpc"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/citation"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
 )
@@ -99,11 +98,11 @@ func TestWebSearch(t *testing.T) {
 					return fmt.Errorf("unexpected search result: %s", output.Content)
 				}
 				for iteration := 1; iteration <= 2; iteration++ {
-					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](PluginID+"/agent.hook.beforerequest."+citation.Hook).Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
+					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](PluginID+"/agent.hook.beforerequest."+citationHook).Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
 					if err != nil {
 						return err
 					}
-					if len(patch.Injections) != 1 || patch.Injections[0].Text != citation.Prompt || patch.Injections[0].Scope != hook.Request {
+					if len(patch.Injections) != 1 || patch.Injections[0].Text != citationPrompt || patch.Injections[0].Scope != hook.Request {
 						return fmt.Errorf("unexpected citation injection: %+v", patch.Injections)
 					}
 				}
