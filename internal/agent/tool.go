@@ -1,5 +1,5 @@
-// Package handler 处理网页搜索工具调用和来源引用提示。
-package handler
+// Package agent 处理网页搜索工具调用和来源引用提示。
+package agent
 
 import (
 	"github.com/AlonaBot/AlonaBot/sdk"

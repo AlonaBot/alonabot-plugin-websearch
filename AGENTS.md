@@ -1,6 +1,6 @@
 # 插件开发约定
 
-本仓维护 AlonaBot 官方网页搜索插件，公开入口是 `plugin.go`，内部实现按职责分为 `internal/handler`、`internal/config`、`internal/search`、`internal/provider` 和 `internal/retry`，每个提供商在 `internal/provider/` 下有独立子包；进程入口为 `cmd/alonabot-plugin-websearch/main.go`。SDK、协议与 Core 在 [Core 仓库](https://github.com/AlonaBot/AlonaBot)维护，安装与通用使用文档在[文档站](https://alonabot.github.io/)。
+本仓维护 AlonaBot 官方网页搜索插件，公开入口是 `plugin.go`，内部实现按职责分为 `internal/agent`、`internal/config`、`internal/search`、`internal/provider` 和 `internal/retry`，每个提供商在 `internal/provider/` 下有独立子包；进程入口为 `cmd/alonabot-plugin-websearch/main.go`。SDK、协议与 Core 在 [Core 仓库](https://github.com/AlonaBot/AlonaBot)维护，安装与通用使用文档在[文档站](https://alonabot.github.io/)。
 
 ## 先读什么
 

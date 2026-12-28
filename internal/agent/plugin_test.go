@@ -1,4 +1,4 @@
-package handler_test
+package agent_test
 
 import (
 	"encoding/json"

@@ -8,8 +8,8 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/agent/hook"
 	"github.com/AlonaBot/AlonaBot/sdk/permission/caller"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/agent"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/config"
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/handler"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
 )
 
@@ -17,7 +17,7 @@ import (
 const PluginID = "alonabot-plugin-websearch"
 
 // SearchInput 接收模型提供的网页搜索表达式。
-type SearchInput = handler.SearchInput
+type SearchInput = agent.SearchInput
 
 // New 创建独立的搜索状态，登记唯一工具与稳定的引用提示 Hook。
 func New() *sdk.Plugin { return NewWithClient(&http.Client{}) }
@@ -28,7 +28,7 @@ func NewWithClient(client *http.Client) *sdk.Plugin {
 	p.OnConfigLoad(config.Check)
 	p.Tool("web_search").Description("Search the web for current information and return source titles, URLs, summaries and available content").
 		Effect(tool.ReadOnly).Permission(caller.Any).DefaultPolicy(tool.DefaultAllow).
-		Handle(handler.Search(search.New(client)))
-	p.AgentHook(hook.BeforeRequest, handler.CitationHook).Handle(handler.InjectCitations)
+		Handle(agent.Search(search.New(client)))
+	p.AgentHook(hook.BeforeRequest, agent.CitationHook).Handle(agent.InjectCitations)
 	return p
 }
