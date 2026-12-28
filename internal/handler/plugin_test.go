@@ -1,4 +1,4 @@
-package websearch
+package handler_test
 
 import (
 	"encoding/json"
@@ -13,8 +13,8 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/agent/hook"
 	"github.com/AlonaBot/AlonaBot/sdk/rpc"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
+	"github.com/AlonaBot/alonabot-plugin-websearch"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
 )
 
 // searchScenario 描述提供商的请求约定、模拟响应和预期正文。
@@ -22,6 +22,7 @@ type searchScenario struct{ provider, method, path, body, content string }
 
 // TestWebSearch 通过真实 Core、SDK 工具与 Hook RPC 验证六种 HTTP 搜索协议。
 func TestWebSearch(t *testing.T) {
+
 	for _, scenario := range []searchScenario{
 		{provider.Firecrawl, http.MethodPost, "/v2/search", `{"success":true,"data":{"web":[{"title":"Source","url":"https://example.com/article","description":"Summary","markdown":"Full"}]},"warning":"Partial scrape"}`, "Full"},
 		{provider.Tavily, http.MethodPost, "/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary","raw_content":"Full"}]}`, "Full"},
@@ -72,21 +73,21 @@ func TestWebSearch(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			engine := search.New(&http.Client{Transport: fixtureTransport{address: address, next: http.DefaultTransport}})
-			p := newPlugin(engine)
+			p := websearch.NewWithClient(&http.Client{Transport: fixtureTransport{address: address, next: http.DefaultTransport}})
+
 			p.Command("probe").Handle(func(c *sdk.CommandContext) error {
 				tools, err := tool.List(c)
 				if err != nil {
 					return err
 				}
-				if len(tools) != 1 || tools[0].Name != PluginID+"/web_search" || tools[0].Effect != tool.ReadOnly {
+				if len(tools) != 1 || tools[0].Name != websearch.PluginID+"/web_search" || tools[0].Effect != tool.ReadOnly {
 					return fmt.Errorf("unexpected tool catalog: %+v", tools)
 				}
-				input, err := json.Marshal(SearchInput{Query: query})
+				input, err := json.Marshal(websearch.SearchInput{Query: query})
 				if err != nil {
 					return err
 				}
-				output, err := tool.Invoke(c, PluginID+"/web_search", input)
+				output, err := tool.Invoke(c, websearch.PluginID+"/web_search", input)
 				if err != nil {
 					return err
 				}
@@ -98,11 +99,11 @@ func TestWebSearch(t *testing.T) {
 					return fmt.Errorf("unexpected search result: %s", output.Content)
 				}
 				for iteration := 1; iteration <= 2; iteration++ {
-					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](PluginID+"/agent.hook.beforerequest."+citationHook).Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
+					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](websearch.PluginID+"/agent.hook.beforerequest."+"websearch_citations").Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
 					if err != nil {
 						return err
 					}
-					if len(patch.Injections) != 1 || patch.Injections[0].Text != citationPrompt || patch.Injections[0].Scope != hook.Request {
+					if len(patch.Injections) != 1 || patch.Injections[0].Text != "When using web search results to answer, cite the supporting source immediately after the relevant claim using a Markdown link. Use the source title and URL returned by the web search tool. Cite only sources that support the claim." || patch.Injections[0].Scope != hook.Request {
 						return fmt.Errorf("unexpected citation injection: %+v", patch.Injections)
 					}
 				}
