@@ -74,7 +74,11 @@ func TestWebSearch(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			p := websearch.NewWithClient(&http.Client{Transport: fixtureTransport{address: address, next: http.DefaultTransport}})
+			// 默认传输由整个测试进程共享，供应商场景须串行运行。
+			original := http.DefaultTransport
+			http.DefaultTransport = fixtureTransport{address: address, next: original}
+			t.Cleanup(func() { http.DefaultTransport = original })
+			p := websearch.New()
 
 			p.Command("probe").Handle(func(c *sdk.CommandContext) error {
 				tools, err := tool.List(c)

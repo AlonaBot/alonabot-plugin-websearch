@@ -14,15 +14,12 @@ import (
 )
 
 // New 创建独立的搜索状态，登记唯一工具与稳定的引用提示 Hook。
-func New() *sdk.Plugin { return NewWithClient(&http.Client{}) }
-
-// NewWithClient 使用指定的 HTTP 客户端创建独立的搜索插件。
-func NewWithClient(client *http.Client) *sdk.Plugin {
+func New() *sdk.Plugin {
 	p := sdk.NewPlugin()
 	p.OnConfigLoad(config.Check)
 	p.Tool("web_search").Description("Search the web for current information and return source titles, URLs, summaries and available content").
 		Effect(tool.ReadOnly).Permission(caller.Any).DefaultPolicy(tool.DefaultAllow).
-		Handle(agent.Search(search.New(client)))
+		Handle(agent.Search(search.New(&http.Client{})))
 	p.AgentHook(hook.BeforeRequest, agent.CitationHook).Handle(agent.InjectCitations)
 	return p
 }
