@@ -18,6 +18,14 @@ type serperRequest struct {
 	Query string `json:"q"`
 }
 
+// searchResponse 映射服务返回的搜索响应。
+type searchResponse struct {
+	Results    []provider.Source `json:"organic"`
+	Error      json.RawMessage   `json:"error"`
+	Message    string            `json:"message"`
+	Parameters json.RawMessage   `json:"searchParameters"`
+}
+
 // Client 适配 Serper Google Search。
 type Client struct{}
 
@@ -28,12 +36,7 @@ func (Client) Request(ctx context.Context, query, key string) (*http.Request, er
 
 // Decode 读取 Serper 自然结果，并识别业务错误或无效响应。
 func (Client) Decode(body []byte) (provider.Response, error) {
-	var payload struct {
-		Results    []provider.Source `json:"organic"`
-		Error      json.RawMessage   `json:"error"`
-		Message    string            `json:"message"`
-		Parameters json.RawMessage   `json:"searchParameters"`
-	}
+	var payload searchResponse
 	if err := provider.DecodeJSON(provider.Serper, body, &payload); err != nil {
 		return provider.Response{}, err
 	}

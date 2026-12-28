@@ -12,6 +12,12 @@ import (
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
 )
 
+// searchResponse 映射服务返回的搜索响应。
+type searchResponse struct {
+	Results      []provider.Source `json:"results"`
+	Unresponsive json.RawMessage   `json:"unresponsive_engines"`
+}
+
 // Client 适配用户配置的 JSON Search API。
 type Client struct{ endpoint string }
 
@@ -46,10 +52,7 @@ func (s Client) Request(ctx context.Context, query, _ string) (*http.Request, er
 
 // Decode 读取 SearXNG 来源和上游引擎的部分失败说明。
 func (Client) Decode(body []byte) (provider.Response, error) {
-	var payload struct {
-		Results      []provider.Source `json:"results"`
-		Unresponsive json.RawMessage   `json:"unresponsive_engines"`
-	}
+	var payload searchResponse
 	if err := provider.DecodeJSON(provider.SearXNG, body, &payload); err != nil {
 		return provider.Response{}, err
 	}

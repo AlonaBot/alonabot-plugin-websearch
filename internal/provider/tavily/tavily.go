@@ -14,6 +14,12 @@ const tavilyEndpoint = "https://api.tavily.com/search"
 const tavilyQuotaStatus = 432
 const tavilySpendingStatus = 433
 
+// searchResponse 映射服务返回的搜索响应。
+type searchResponse struct {
+	Results []provider.Source `json:"results"`
+	Error   json.RawMessage   `json:"error"`
+}
+
 // Client 适配 Tavily Search。
 type Client struct{}
 
@@ -24,10 +30,7 @@ func (Client) Request(ctx context.Context, query, key string) (*http.Request, er
 
 // Decode 读取 Tavily 摘要和可用的 raw_content。
 func (Client) Decode(body []byte) (provider.Response, error) {
-	var payload struct {
-		Results []provider.Source `json:"results"`
-		Error   json.RawMessage   `json:"error"`
-	}
+	var payload searchResponse
 	if err := provider.DecodeJSON(provider.Tavily, body, &payload); err != nil {
 		return provider.Response{}, err
 	}

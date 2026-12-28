@@ -11,6 +11,18 @@ import (
 
 const firecrawlEndpoint = "https://api.firecrawl.dev/v2/search"
 
+// searchResponse 映射服务返回的搜索响应。
+type searchResponse struct {
+	Success bool          `json:"success"`
+	Data    searchResults `json:"data"`
+	Warning string        `json:"warning"`
+}
+
+// searchResults 读取 data 下的网页来源。
+type searchResults struct {
+	Web []provider.Source `json:"web"`
+}
+
 // Client 适配 Firecrawl v2 Web Search。
 type Client struct{}
 
@@ -21,13 +33,7 @@ func (Client) Request(ctx context.Context, query, key string) (*http.Request, er
 
 // Decode 读取 Web 结果与服务警告，并保留 success=false 的部分结果。
 func (Client) Decode(body []byte) (provider.Response, error) {
-	var payload struct {
-		Success bool `json:"success"`
-		Data    struct {
-			Web []provider.Source `json:"web"`
-		} `json:"data"`
-		Warning string `json:"warning"`
-	}
+	var payload searchResponse
 	if err := provider.DecodeJSON(provider.Firecrawl, body, &payload); err != nil {
 		return provider.Response{}, err
 	}

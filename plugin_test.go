@@ -18,9 +18,12 @@ import (
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
 )
 
+// searchScenario 描述提供商的请求约定、模拟响应和预期正文。
+type searchScenario struct{ provider, method, path, body, content string }
+
 // TestWebSearch 通过真实 Core、SDK 工具与 Hook RPC 验证六种 HTTP 搜索协议。
 func TestWebSearch(t *testing.T) {
-	for _, scenario := range []struct{ provider, method, path, body, content string }{
+	for _, scenario := range []searchScenario{
 		{provider.Firecrawl, http.MethodPost, "/v2/search", `{"success":true,"data":{"web":[{"title":"Source","url":"https://example.com/article","description":"Summary","markdown":"Full"}]},"warning":"Partial scrape"}`, "Full"},
 		{provider.Tavily, http.MethodPost, "/search", `{"results":[{"title":"Source","url":"https://example.com/article","content":"Summary","raw_content":"Full"}]}`, "Full"},
 		{provider.DeepSeek, http.MethodPost, "/v1/tools/search", `{"results":[{"title":"Source","url":"https://example.com/article","summary":"Summary","snippet":"Short","content":"Full"}]}`, "Full"},

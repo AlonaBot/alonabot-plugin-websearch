@@ -13,6 +13,18 @@ import (
 
 const bingEndpoint = "https://serpapi.com/search.json"
 
+// searchResponse 映射服务返回的搜索响应。
+type searchResponse struct {
+	Results  []provider.Source `json:"organic_results"`
+	Error    json.RawMessage   `json:"error"`
+	Metadata searchMetadata    `json:"search_metadata"`
+}
+
+// searchMetadata 保留 SerpApi 返回的搜索状态。
+type searchMetadata struct {
+	Status string `json:"status"`
+}
+
 // Client 通过 SerpApi 的 Bing 引擎读取自然搜索结果。
 type Client struct{}
 
@@ -24,13 +36,7 @@ func (Client) Request(ctx context.Context, query, key string) (*http.Request, er
 
 // Decode 保留 SerpApi 自然结果和成功 HTTP 状态下的搜索错误。
 func (Client) Decode(body []byte) (provider.Response, error) {
-	var payload struct {
-		Results  []provider.Source `json:"organic_results"`
-		Error    json.RawMessage   `json:"error"`
-		Metadata struct {
-			Status string `json:"status"`
-		} `json:"search_metadata"`
-	}
+	var payload searchResponse
 	if err := provider.DecodeJSON(provider.Bing, body, &payload); err != nil {
 		return provider.Response{}, err
 	}

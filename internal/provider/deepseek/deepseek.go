@@ -14,6 +14,12 @@ import (
 const deepseekEndpoint = "https://api.deepseek.com/v1/tools/search"
 const deepseekQueryCharacters = 128
 
+// searchResponse 映射服务返回的搜索响应。
+type searchResponse struct {
+	Results []provider.Source `json:"results"`
+	Error   json.RawMessage   `json:"error"`
+}
+
 // Client 适配独立 DeepSeek Search API。
 type Client struct{}
 
@@ -27,10 +33,7 @@ func (Client) Request(ctx context.Context, query, key string) (*http.Request, er
 
 // Decode 优先保留适合模型阅读的长摘要，并读取已有正文。
 func (Client) Decode(body []byte) (provider.Response, error) {
-	var payload struct {
-		Results []provider.Source `json:"results"`
-		Error   json.RawMessage   `json:"error"`
-	}
+	var payload searchResponse
 	if err := provider.DecodeJSON(provider.DeepSeek, body, &payload); err != nil {
 		return provider.Response{}, err
 	}
