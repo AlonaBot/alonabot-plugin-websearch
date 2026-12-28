@@ -22,6 +22,7 @@ type searchScenario struct{ provider, method, path, body, content string }
 
 // TestWebSearch 通过真实 Core、SDK 工具与 Hook RPC 验证六种 HTTP 搜索协议。
 func TestWebSearch(t *testing.T) {
+	const pluginID = "alonabot-plugin-websearch"
 
 	for _, scenario := range []searchScenario{
 		{provider.Firecrawl, http.MethodPost, "/v2/search", `{"success":true,"data":{"web":[{"title":"Source","url":"https://example.com/article","description":"Summary","markdown":"Full"}]},"warning":"Partial scrape"}`, "Full"},
@@ -80,14 +81,14 @@ func TestWebSearch(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				if len(tools) != 1 || tools[0].Name != websearch.PluginID+"/web_search" || tools[0].Effect != tool.ReadOnly {
+				if len(tools) != 1 || tools[0].Name != pluginID+"/web_search" || tools[0].Effect != tool.ReadOnly {
 					return fmt.Errorf("unexpected tool catalog: %+v", tools)
 				}
-				input, err := json.Marshal(websearch.SearchInput{Query: query})
+				input, err := json.Marshal(map[string]string{"query": query})
 				if err != nil {
 					return err
 				}
-				output, err := tool.Invoke(c, websearch.PluginID+"/web_search", input)
+				output, err := tool.Invoke(c, pluginID+"/web_search", input)
 				if err != nil {
 					return err
 				}
@@ -99,7 +100,7 @@ func TestWebSearch(t *testing.T) {
 					return fmt.Errorf("unexpected search result: %s", output.Content)
 				}
 				for iteration := 1; iteration <= 2; iteration++ {
-					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](websearch.PluginID+"/agent.hook.beforerequest."+"websearch_citations").Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
+					patch, err := rpc.JSON[hook.RequestInput, hook.RequestPatch](pluginID+"/agent.hook.beforerequest.websearch_citations").Call(c, hook.RequestInput{Meta: hook.Meta{Iteration: iteration}})
 					if err != nil {
 						return err
 					}

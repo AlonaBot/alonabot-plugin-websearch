@@ -13,12 +13,6 @@ import (
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
 )
 
-// PluginID 固定配置、工具与官方组件入口使用的插件标识。
-const PluginID = "alonabot-plugin-websearch"
-
-// SearchInput 接收模型提供的网页搜索表达式。
-type SearchInput = agent.SearchInput
-
 // New 创建独立的搜索状态，登记唯一工具与稳定的引用提示 Hook。
 func New() *sdk.Plugin { return NewWithClient(&http.Client{}) }
 
