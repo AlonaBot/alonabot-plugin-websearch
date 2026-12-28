@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"time"
 
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/retry"
@@ -13,44 +12,34 @@ import (
 
 const retryAfterHeader = "Retry-After"
 
-// attemptOutcome 区分网络失败与收到平台响应后的读取或解码失败。
-type attemptOutcome struct {
-	results        []provider.Result
-	warning        string
-	hasResponse    bool
-	status         int
-	after          time.Duration
-	networkFailure bool
-	err            error
-}
-
-// execute 读取、关闭并解码一次响应，同时保留非成功状态的部分结果。
-func (e *Engine) execute(request *http.Request, selected provider.Strategy, name string) (outcome attemptOutcome) {
-	response, err := e.client.Do(request)
-	networkFailure := err != nil
-	status := 0
-	after := time.Duration(0)
-	if err == nil {
-		outcome.hasResponse = true
-		status = response.StatusCode
-		body, readErr := io.ReadAll(response.Body)
-		networkFailure = readErr != nil
-		closeErr := response.Body.Close()
-		decoded, decodeErr := selected.Decode(body)
-		outcome.results, outcome.warning = decoded.Results, decoded.Warning
-		if outcome.results == nil {
-			outcome.results = []provider.Result{}
-		}
-		for index := range outcome.results {
-			outcome.results[index].Index = index + 1
-		}
-		err = errors.Join(readErr, closeErr, decodeErr)
-		if status < http.StatusOK || status >= http.StatusMultipleChoices {
-			err = errors.Join(fmt.Errorf("%s search HTTP %d: %s", name, status, body), err)
-		}
-		after = retry.After(response.Header.Get(retryAfterHeader))
+// execute 仅在收到响应时更新结果，非成功状态也保留已解码的来源和警告。
+func (r *execution) execute(request *http.Request) (retry.Failure, error) {
+	response, err := r.client.Do(request)
+	if err != nil {
+		return retry.Failure{NetworkFailure: true}, err
 	}
-
-	outcome.status, outcome.after, outcome.networkFailure, outcome.err = status, after, networkFailure, err
-	return outcome
+	body, readErr := io.ReadAll(response.Body)
+	closeErr := response.Body.Close()
+	decoded, decodeErr := r.strategy.Decode(body)
+	r.result.Results, r.result.Warning = decoded.Results, decoded.Warning
+	if r.result.Results == nil {
+		r.result.Results = []provider.Result{}
+	}
+	for index := range r.result.Results {
+		r.result.Results[index].Index = index + 1
+	}
+	status := response.StatusCode
+	err = errors.Join(readErr, closeErr, decodeErr)
+	if status < http.StatusOK || status >= http.StatusMultipleChoices {
+		err = errors.Join(fmt.Errorf("%s search HTTP %d: %s", r.result.Provider, status, body), err)
+	}
+	if err == nil {
+		return retry.Failure{}, nil
+	}
+	return retry.Failure{
+		Status:         status,
+		NetworkFailure: readErr != nil,
+		KeyFailure:     r.strategy.KeyFailure(status),
+		RetryAfter:     retry.After(response.Header.Get(retryAfterHeader)),
+	}, err
 }

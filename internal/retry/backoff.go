@@ -9,8 +9,8 @@ import (
 
 const retryInterval = time.Second
 
-// Wait 等候平台建议时长或本地退避，并响应工具调用取消。
-func Wait(ctx context.Context, after time.Duration, attempt int) error {
+// wait 等候平台建议时长或本地退避，并响应工具调用取消。
+func wait(ctx context.Context, after time.Duration, attempt int) error {
 	if after == 0 {
 		after = retryInterval
 		for count := 0; count < attempt; count++ {
