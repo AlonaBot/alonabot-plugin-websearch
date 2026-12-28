@@ -2,7 +2,7 @@
 package config
 
 import (
-	"github.com/AlonaBot/AlonaBot/sdk/config"
+	sdkconfig "github.com/AlonaBot/AlonaBot/sdk/config"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/search"
 )
@@ -13,25 +13,21 @@ type Citations struct {
 	ShowCitations bool
 }
 
-// searchOptions 绑定当前 Profile 的搜索开关、提供商和重试预算。
+// searchOptions 绑定搜索配置，加载时用 JSON 标签读取原始重试次数。
 type searchOptions struct {
-	Enabled    bool
-	Provider   string
-	MaxRetries int
-}
-
-// searxngInstance 绑定 SearXNG 实例地址。
-type searxngInstance struct {
-	BaseURL string `config:"searxng_base_url"`
+	Enabled        bool
+	Provider       string
+	MaxRetries     int    `json:"max_retries"`
+	SearXNGBaseURL string `config:"searxng_base_url"`
 }
 
 // credentialEntry 绑定密钥列表中的单项凭据。
 type credentialEntry struct{ APIKey string }
 
 // Search 从本次调用的配置视图读取搜索选项，仅在启用时读取所选服务的凭据。
-func Search(values config.Config) (search.Settings, bool, error) {
+func Search(profile sdkconfig.Config) (search.Settings, bool, error) {
 	var options searchOptions
-	if err := values.Bind(&options); err != nil {
+	if err := profile.Bind(&options); err != nil {
 		return search.Settings{}, false, err
 	}
 	settings := search.Settings{Provider: options.Provider, MaxRetries: options.MaxRetries}
@@ -40,13 +36,9 @@ func Search(values config.Config) (search.Settings, bool, error) {
 	}
 	switch options.Provider {
 	case provider.SearXNG:
-		var instance searxngInstance
-		if err := values.Bind(&instance); err != nil {
-			return settings, true, err
-		}
-		settings.BaseURL = instance.BaseURL
+		settings.BaseURL = options.SearXNGBaseURL
 	case provider.Firecrawl, provider.Tavily, provider.DeepSeek, provider.Bing, provider.Serper:
-		for _, entry := range values.Objects(options.Provider + "_api_keys") {
+		for _, entry := range profile.Objects(options.Provider + "_api_keys") {
 			var credential credentialEntry
 			if err := entry.Bind(&credential); err != nil {
 				return settings, true, err
