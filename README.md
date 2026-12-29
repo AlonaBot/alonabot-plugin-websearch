@@ -47,4 +47,4 @@ If your WebUI version includes **Session Profile → AI → Web search**, use it
 
 Citations are on by default: the plugin asks the model to link its sources, but not every claim is guaranteed a citation. Temporary failures get up to two retries by default; `max_retries=0` disables retries. Tool cancellation and deadlines still apply. Search queries go to the selected service, so leave secrets and personal data out of them.
 
-[Usage](docs/guide/en/usage.md) · [Configuration](docs/reference/en/configuration.md) · [Development](docs/agent/en/development.md) · [MIT License](LICENSE)
+[Usage](docs/guide/en/usage.md) · [Configuration](docs/reference/en/configuration.md) · [Development](docs/development/en/README.md) · [MIT License](LICENSE)

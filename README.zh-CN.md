@@ -47,4 +47,4 @@ alonabot plugin install --source AlonaBot/alonabot-plugin-websearch --yes
 
 开启来源引用时（默认开启），插件提示模型附链接，但不保证每条结论都带引用。临时故障默认最多额外尝试 2 次，`max_retries=0` 不重试；重试仍受工具调用的取消和截止时间约束。查询会发给所选服务，请勿把密钥或隐私数据写进要搜索的内容。
 
-[使用](docs/guide/zh-CN/usage.md) · [配置](docs/reference/zh-CN/configuration.md) · [开发](docs/agent/zh-CN/development.md) · [MIT 许可证](LICENSE)
+[使用](docs/guide/zh-CN/usage.md) · [配置](docs/reference/zh-CN/configuration.md) · [开发](docs/development/zh-CN/README.md) · [MIT 许可证](LICENSE)

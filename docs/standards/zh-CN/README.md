@@ -1,6 +1,6 @@
 # 插件共用编码规范
 
-本页维护插件共用的代码与验证约定，通用规则以 [Core 编码规范](https://github.com/AlonaBot/AlonaBot/blob/main/docs/agent/standards/README.md)为基线。插件专用职责和语言能力由各仓自己的维护文档说明。
+本页维护插件共用的代码与验证约定，通用规则以 [Core 编码规范](https://github.com/AlonaBot/AlonaBot/blob/main/docs/standards/README.md)为基线。插件专用职责和语言能力由各仓自己的维护文档说明。
 
 ## 结构与入口
 
@@ -39,7 +39,7 @@
 
 ## 工程资料与贡献
 
-- 双语维护资料集中在 `docs/agent/`，根 README 和已有 changelog 保留双语；AGENTS 和技能引用本仓实际入口。
+- 双语维护资料集中在 `docs/development/` 与 `docs/standards/`，根 README 和已有 changelog 保留双语；AGENTS 和技能引用本仓实际入口。
 - 派生插件以模板子模块和相对软链接共享技能，固定到已合并且可获取的提交；builtin 在仓内同步技能。更新后检查干净递归检出的引用。
 - 提交消息、PR 标题和 squash 消息统一为 `type(scope): 中文摘要`；破坏性变更用 `type(scope)!:`，正文独立写 `BREAKING CHANGE: 影响及迁移方式`。
 - Git 写操作使用独立 worktree；远端操作按维护者授权。ADR、spec、计划、运行数据、凭据和临时产物留在本机维护区或忽略路径。
