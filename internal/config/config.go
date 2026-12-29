@@ -37,7 +37,7 @@ func Search(profile sdkconfig.Config) (search.Settings, bool, error) {
 	switch options.Provider {
 	case provider.SearXNG:
 		settings.BaseURL = options.SearXNGBaseURL
-	case provider.Firecrawl, provider.Tavily, provider.DeepSeek, provider.Bing, provider.Serper:
+	case provider.Firecrawl, provider.Tavily, provider.DeepSeek, provider.Bing, provider.Serper, provider.AnySearch:
 		for _, entry := range profile.Objects(options.Provider + "_api_keys") {
 			var credential credentialEntry
 			if err := entry.Bind(&credential); err != nil {

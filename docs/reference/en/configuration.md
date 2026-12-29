@@ -10,6 +10,7 @@
 - **Bing (SerpApi)**: `bing_api_keys`, containing SerpApi keys. The retired Microsoft Bing Search API is replaced by SerpApi's Bing engine.
 - **Serper**: `serper_api_keys`, using Google Search with Serper's trial allowance.
 - **SearXNG**: `searxng_base_url`, containing a service base URL such as `https://searx.example.org`. The instance must enable JSON search; public-instance policies vary.
+- **AnySearch**: `anysearch_api_keys` (optional), using the AnySearch v1 Search API. When left empty, the plugin omits the `Authorization` header and uses anonymous free quota; when one or more keys are configured, requests authenticate with Bearer tokens and rotate across searches.
 
 Each key-list row is an object containing `api_key`. Core stores keys using its secret mechanism. The updated WebUI reauthenticates once before editing a saved list, then allows adding, replacing and removing keys.
 

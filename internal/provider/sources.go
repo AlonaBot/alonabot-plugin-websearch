@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-// Source 读取六种提供商实际返回的来源字段。
+// Source 读取各提供商实际返回的来源字段。
 type Source struct {
 	Title       string `json:"title"`
 	URL         string `json:"url"`

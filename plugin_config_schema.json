@@ -15,7 +15,8 @@
       "deepseek",
       "bing",
       "serper",
-      "searxng"
+      "searxng",
+      "anysearch"
     ],
     "labels": [
       "Firecrawl",
@@ -23,7 +24,8 @@
       "DeepSeek Search API",
       "Bing (SerpApi)",
       "Serper",
-      "SearXNG"
+      "SearXNG",
+      "AnySearch"
     ],
     "profile": true,
     "condition": {
@@ -148,6 +150,24 @@
     "condition": {
       "enabled": true,
       "provider": "searxng"
+    }
+  },
+  "anysearch_api_keys": {
+    "type": "list",
+    "description": "AnySearch API keys",
+    "hint": "Optional. Leave empty to use anonymous free quota. Keys rotate between searches. Edit the saved list after reauthentication.",
+    "default": [],
+    "condition": {
+      "enabled": true,
+      "provider": "anysearch"
+    },
+    "items": {
+      "api_key": {
+        "type": "string",
+        "description": "API key",
+        "required": true,
+        "secret": true
+      }
     }
   }
 }

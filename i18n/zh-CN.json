@@ -11,7 +11,8 @@
         "DeepSeek Search API",
         "Bing（SerpApi）",
         "Serper",
-        "SearXNG"
+        "SearXNG",
+        "AnySearch"
       ]
     },
     "show_citations": {
@@ -65,6 +66,15 @@
     "serper_api_keys": {
       "description": "Serper API Key",
       "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "items": {
+        "api_key": {
+          "description": "API Key"
+        }
+      }
+    },
+    "anysearch_api_keys": {
+      "description": "AnySearch API Key",
+      "hint": "可选，留空即可免 Key 使用匿名免费额度；多个 Key 在请求间轮询，编辑已保存的列表时完成二次认证。",
       "items": {
         "api_key": {
           "description": "API Key"
