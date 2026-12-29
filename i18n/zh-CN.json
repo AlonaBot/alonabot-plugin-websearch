@@ -28,7 +28,7 @@
     },
     "firecrawl_api_keys": {
       "description": "Firecrawl API Key",
-      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "hint": "多个 Key 按顺序轮换使用。点击每行的眼睛图标可显示或隐藏该 Key。",
       "items": {
         "api_key": {
           "description": "API Key"
@@ -37,7 +37,7 @@
     },
     "tavily_api_keys": {
       "description": "Tavily API Key",
-      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "hint": "多个 Key 按顺序轮换使用。点击每行的眼睛图标可显示或隐藏该 Key。",
       "items": {
         "api_key": {
           "description": "API Key"
@@ -46,7 +46,7 @@
     },
     "deepseek_api_keys": {
       "description": "DeepSeek Search API API Key",
-      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "hint": "多个 Key 按顺序轮换使用。点击每行的眼睛图标可显示或隐藏该 Key。",
       "items": {
         "api_key": {
           "description": "API Key"
@@ -55,7 +55,7 @@
     },
     "bing_api_keys": {
       "description": "Bing (SerpApi) API Key",
-      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "hint": "多个 Key 按顺序轮换使用。点击每行的眼睛图标可显示或隐藏该 Key。",
       "items": {
         "api_key": {
           "description": "API Key"
@@ -64,7 +64,7 @@
     },
     "serper_api_keys": {
       "description": "Serper API Key",
-      "hint": "多个 Key 在请求间轮询；编辑已保存的列表时完成二次认证。",
+      "hint": "多个 Key 按顺序轮换使用。点击每行的眼睛图标可显示或隐藏该 Key。",
       "items": {
         "api_key": {
           "description": "API Key"

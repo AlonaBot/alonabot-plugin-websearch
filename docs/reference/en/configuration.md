@@ -11,7 +11,7 @@
 - **Serper**: `serper_api_keys`, using Google Search with Serper's trial allowance.
 - **SearXNG**: `searxng_base_url`, containing a service base URL such as `https://searx.example.org`. The instance must enable JSON search; public-instance policies vary.
 
-Each key-list row is an object containing `api_key`. Core stores keys using its secret mechanism. The updated WebUI reauthenticates once before editing a saved list, then allows adding, replacing and removing keys.
+Each key-list row is an object containing `api_key`. Core stores keys using its secret mechanism. The signed-in WebUI loads saved keys when you open the configuration form. Each row is masked by default. Use its eye icon to show or hide that key. You can also add, replace and remove keys.
 
 ## Profiles and retries
 

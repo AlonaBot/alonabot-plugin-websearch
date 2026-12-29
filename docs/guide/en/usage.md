@@ -24,6 +24,6 @@ Ask your agent: “Search for AlonaBot's latest release, summarize the changes a
 
 ### Citations
 
-The tool always returns sources. With `show_citations` enabled, a `BeforeRequest` hook injects a fixed rule from the first model request, asking the model to add Markdown source links after supported claims. The rule stays unchanged before and after searching; query-specific data remains in tool results.
+The tool always returns sources. With both `enabled` and `show_citations` turned on, the hook registered with `BeforeAgentRequest()` adds a fixed rule to each model request starting with the first, asking the model to add Markdown source links after supported claims. The rule stays unchanged before and after searching; query-specific data remains in tool results.
 
 [Configuration reference](../../reference/en/configuration.md)
