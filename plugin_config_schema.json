@@ -53,7 +53,7 @@
   "firecrawl_api_keys": {
     "type": "list",
     "description": "Firecrawl API keys",
-    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "hint": "Keys rotate between searches. Use the eye icon to show or hide each key.",
     "default": [],
     "condition": {
       "enabled": true,
@@ -71,7 +71,7 @@
   "tavily_api_keys": {
     "type": "list",
     "description": "Tavily API keys",
-    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "hint": "Keys rotate between searches. Use the eye icon to show or hide each key.",
     "default": [],
     "condition": {
       "enabled": true,
@@ -89,7 +89,7 @@
   "deepseek_api_keys": {
     "type": "list",
     "description": "DeepSeek Search API API keys",
-    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "hint": "Keys rotate between searches. Use the eye icon to show or hide each key.",
     "default": [],
     "condition": {
       "enabled": true,
@@ -107,7 +107,7 @@
   "bing_api_keys": {
     "type": "list",
     "description": "Bing (SerpApi) API keys",
-    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "hint": "Keys rotate between searches. Use the eye icon to show or hide each key.",
     "default": [],
     "condition": {
       "enabled": true,
@@ -125,7 +125,7 @@
   "serper_api_keys": {
     "type": "list",
     "description": "Serper API keys",
-    "hint": "Keys rotate between searches. Edit the saved list after reauthentication.",
+    "hint": "Keys rotate between searches. Use the eye icon to show or hide each key.",
     "default": [],
     "condition": {
       "enabled": true,

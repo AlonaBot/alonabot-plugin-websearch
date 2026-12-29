@@ -24,6 +24,6 @@
 
 ### 来源引用
 
-工具始终返回来源。开启 `show_citations` 时，插件通过 `BeforeRequest` 在首个模型请求起注入固定引用规则，让模型在采用信息的句子后附上 Markdown 来源链接。规则在搜索前后保持一致，查询和来源留在工具结果中。
+工具始终返回来源。同时开启 `enabled` 和 `show_citations` 时，插件通过 `BeforeAgentRequest()` 注册钩子，从第一次模型请求起为每次请求注入固定的引用规则，让模型在采用信息的句子后附上 Markdown 来源链接。规则在搜索前后保持一致，查询和来源留在工具结果中。
 
 [配置参考](../../reference/zh-CN/configuration.md)

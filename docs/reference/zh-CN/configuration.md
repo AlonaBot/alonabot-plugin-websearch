@@ -11,7 +11,7 @@
 - **Serper**：`serper_api_keys`，使用 Serper Google Search，平台提供试用额度。
 - **SearXNG**：`searxng_base_url`，填写实例基础地址，如 `https://searx.example.org`。实例须开放 JSON 搜索；公共实例是否开放由运营者决定。
 
-Key 列表中的每行是一个含 `api_key` 的对象。Key 由 Core 的 secret 机制保存。新版 WebUI 编辑已保存列表时，通过一次二次认证读取原始 Key，支持追加、修改和删除。
+Key 列表中的每行是一个含 `api_key` 的对象。Key 由 Core 的 secret 机制保存。已登录的 WebUI 加载配置表单时会读取已保存的 Key，默认隐藏每行内容。点击行内的眼睛图标可单独查看或隐藏该 Key，也可以添加、修改或删除 Key。
 
 ## Profile 与重试
 

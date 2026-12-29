@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	"github.com/AlonaBot/AlonaBot/sdk"
-	"github.com/AlonaBot/AlonaBot/sdk/agent/hook"
 	"github.com/AlonaBot/AlonaBot/sdk/permission/caller"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/agent"
@@ -20,6 +19,6 @@ func New() *sdk.Plugin {
 	p.Tool("web_search").Description("Search the web for current information and return source titles, URLs, summaries and available content").
 		Effect(tool.ReadOnly).Permission(caller.Any).DefaultPolicy(tool.DefaultAllow).
 		Handle(agent.Search(search.New(&http.Client{})))
-	p.AgentHook(hook.BeforeRequest, agent.CitationHook).Handle(agent.InjectCitations)
+	p.BeforeAgentRequest().ID(agent.CitationHook).Handle(agent.InjectCitations)
 	return p
 }
