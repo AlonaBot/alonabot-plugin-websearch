@@ -10,6 +10,7 @@
 - **Bing（SerpApi）**：`bing_api_keys`，填写 SerpApi Key。微软旧 Bing Search API 已退役，本插件使用 SerpApi 的 Bing 引擎。
 - **Serper**：`serper_api_keys`，使用 Serper Google Search，平台提供试用额度。
 - **SearXNG**：`searxng_base_url`，填写实例基础地址，如 `https://searx.example.org`。实例须开放 JSON 搜索；公共实例是否开放由运营者决定。
+- **AnySearch**：`anysearch_api_keys`（可选），调用 AnySearch v1 Search API。留空时省略 `Authorization` 头，直接使用免 Key 匿名免费额度；配置一个或多个 API Key 时使用 Bearer 鉴权并在请求间轮询。
 
 Key 列表中的每行是一个含 `api_key` 的对象。Key 由 Core 的 secret 机制保存。已登录的 WebUI 加载配置表单时会读取已保存的 Key，默认隐藏每行内容。点击行内的眼睛图标可单独查看或隐藏该 Key，也可以添加、修改或删除 Key。
 

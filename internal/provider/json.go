@@ -16,7 +16,7 @@ type QueryRequest struct {
 	Query string `json:"query"`
 }
 
-// JSONRequest 构造遵循调用上下文的 JSON 搜索请求。
+// JSONRequest 构造遵循调用上下文的 JSON 搜索请求，未提供密钥时跳过鉴权请求头。
 func JSONRequest(ctx context.Context, endpoint string, payload any, key, header string) (*http.Request, error) {
 	body, err := json.Marshal(payload)
 	if err != nil {
@@ -27,10 +27,12 @@ func JSONRequest(ctx context.Context, endpoint string, payload any, key, header 
 		return nil, err
 	}
 	request.Header.Set("Content-Type", "application/json")
-	if header == AuthorizationHeader {
-		key = "Bearer " + key
+	if header != "" && key != "" {
+		if header == AuthorizationHeader {
+			key = "Bearer " + key
+		}
+		request.Header.Set(header, key)
 	}
-	request.Header.Set(header, key)
 	return request, nil
 }
 

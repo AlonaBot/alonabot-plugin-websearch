@@ -17,6 +17,6 @@ alonabot check .
 alonabot test .
 ```
 
-六种提供商的集成测试仅使用本地 HTTP fixture。新增提供商时同步配置、翻译、参考文档与 fixture。技能继续由模板子模块维护。
+七种提供商的集成测试仅使用本地 HTTP fixture。新增提供商时同步配置、翻译、参考文档与 fixture。技能继续由模板子模块维护。
 
 [编码规范](../../standards/zh-CN/README.md) · [发布](releasing.md)

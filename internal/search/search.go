@@ -70,6 +70,9 @@ func (settings Settings) validate() error {
 		return nil
 	}
 	if len(settings.Keys) == 0 {
+		if settings.Provider == provider.AnySearch {
+			return nil
+		}
 		return errcode.FailedPrecondition.Errorf("%s API keys are not configured", settings.Provider)
 	}
 	for _, key := range settings.Keys {

@@ -19,6 +19,8 @@ const (
 	Serper = "serper"
 	// SearXNG 选择开放 JSON 搜索的 SearXNG 实例。
 	SearXNG = "searxng"
+	// AnySearch 选择支持免 Key 匿名访问的 AnySearch Search API。
+	AnySearch = "anysearch"
 )
 
 // Result 保留一个来源的搜索摘要和提供商已返回的正文。

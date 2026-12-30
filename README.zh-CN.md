@@ -31,7 +31,7 @@ alonabot plugin install --source AlonaBot/alonabot-plugin-websearch --yes
 ## 配置并使用
 
 1. 在插件配置中开启网页搜索。默认关闭搜索，选择 Tavily，但不预置 API Key。
-2. 选择提供商并填写凭据。例如 Tavily 填写 `tavily_api_keys`，每项是一个带 `api_key` 的对象。如果选 SearXNG，不需要插件 API Key，但必须在 `searxng_base_url` 填入开放 JSON 搜索的实例。
+2. 选择提供商并填写凭据。例如 Tavily 填写 `tavily_api_keys`，每项是一个带 `api_key` 的对象。AnySearch 留空 `anysearch_api_keys` 即可免 Key 使用匿名额度，也可按需填写 Key 提高配额；SearXNG 不需要插件 API Key，但必须在 `searxng_base_url` 填入开放 JSON 搜索的实例。
 3. 在 Agent 会话中发：“请搜索 AlonaBot 的最新发布，列出三项变化并附上来源。”模型会按需要调用 `web_search`。
 
 在支持该入口的 WebUI 版本中，可通过 **会话 Profile → AI → 网页搜索** 为当前会话覆盖启用状态、提供商、引用和重试次数；API Key 与 SearXNG 地址仍在插件配置中维护。
@@ -44,6 +44,7 @@ alonabot plugin install --source AlonaBot/alonabot-plugin-websearch --yes
 | Bing（通过 SerpApi） | `bing_api_keys` |
 | Serper（Google Search） | `serper_api_keys` |
 | SearXNG | `searxng_base_url` |
+| AnySearch（支持免 Key 匿名搜索，可选配置 Key） | `anysearch_api_keys`（可选） |
 
 开启来源引用时（默认开启），插件提示模型附链接，但不保证每条结论都带引用。临时故障默认最多额外尝试 2 次，`max_retries=0` 不重试；重试仍受工具调用的取消和截止时间约束。查询会发给所选服务，请勿把密钥或隐私数据写进要搜索的内容。
 

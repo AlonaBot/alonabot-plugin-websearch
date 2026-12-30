@@ -11,7 +11,8 @@
         "DeepSeek Search API",
         "Bing (SerpApi)",
         "Serper",
-        "SearXNG"
+        "SearXNG",
+        "AnySearch"
       ]
     },
     "show_citations": {
@@ -70,6 +71,15 @@
     "searxng_base_url": {
       "description": "SearXNG base URL",
       "hint": "Use an instance with JSON search enabled, for example https://searx.example.org."
+    },
+    "anysearch_api_keys": {
+      "description": "AnySearch API keys",
+      "hint": "Optional. Leave empty to use anonymous free quota. Keys rotate between searches. Edit the saved list after reauthentication.",
+      "items": {
+        "api_key": {
+          "description": "API key"
+        }
+      }
     }
   }
 }

@@ -17,6 +17,6 @@ alonabot check .
 alonabot test .
 ```
 
-The integration test uses local HTTP fixtures for all six providers. When adding a provider, update configuration, translations, reference docs and the fixture. Shared skills stay in the template submodule.
+The integration test uses local HTTP fixtures for all seven providers. When adding a provider, update configuration, translations, reference docs and the fixture. Shared skills stay in the template submodule.
 
 [Coding standards](../../standards/en/README.md) · [Release](releasing.md)
