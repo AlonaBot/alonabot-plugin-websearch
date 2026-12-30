@@ -15,10 +15,9 @@ type Citations struct {
 
 // searchOptions 绑定搜索配置，加载时用 JSON 标签读取原始重试次数。
 type searchOptions struct {
-	Enabled        bool
-	Provider       string
-	MaxRetries     int    `json:"max_retries"`
-	SearXNGBaseURL string `config:"searxng_base_url"`
+	Enabled    bool
+	Provider   string
+	MaxRetries int `json:"max_retries"`
 }
 
 // credentialEntry 绑定密钥列表中的单项凭据。
@@ -34,11 +33,12 @@ func Search(profile sdkconfig.Config) (search.Settings, bool, error) {
 	if !options.Enabled {
 		return settings, false, nil
 	}
-	switch options.Provider {
-	case provider.SearXNG:
-		settings.BaseURL = options.SearXNGBaseURL
-	case provider.Firecrawl, provider.Tavily, provider.DeepSeek, provider.Bing, provider.Serper, provider.AnySearch:
-		for _, entry := range profile.Objects(options.Provider + "_api_keys") {
+	keys, baseURL := provider.Fields(options.Provider)
+	if baseURL != "" {
+		settings.BaseURL = profile.String(baseURL)
+	}
+	if keys != "" {
+		for _, entry := range profile.Objects(keys) {
 			var credential credentialEntry
 			if err := entry.Bind(&credential); err != nil {
 				return settings, true, err

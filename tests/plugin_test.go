@@ -15,6 +15,7 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
 	"github.com/AlonaBot/alonabot-plugin-websearch"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 )
 
 // searchScenario 描述提供商的请求约定、模拟响应和预期正文。
@@ -105,7 +106,7 @@ func TestWebSearch(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				var result provider.Response
+				var result protocol.Response
 				if err := json.Unmarshal(output.Content, &result); err != nil {
 					return err
 				}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/retry"
 )
 
@@ -34,16 +35,16 @@ func New(client *http.Client) *Engine {
 }
 
 // Search 在同一预算中处理 Key 切换和临时错误，部分结果与错误一起返回。
-func (e *Engine) Search(ctx context.Context, settings Settings, query string) (provider.Response, error) {
-	result := provider.Response{Provider: settings.Provider, Query: query, Results: []provider.Result{}}
+func (e *Engine) Search(ctx context.Context, settings Settings, query string) (protocol.Response, error) {
+	result := protocol.Response{Provider: settings.Provider, Query: query, Results: []protocol.Result{}}
 	if strings.TrimSpace(query) == "" {
 		return result, errors.New("query must not be blank")
 	}
-	selected, err := selectStrategy(settings)
+	selected, err := provider.Select(settings.Provider, settings.BaseURL)
 	if err != nil {
 		return result, err
 	}
-	if err := settings.validate(); err != nil {
+	if err := settings.validate(selected.RequiresKey); err != nil {
 		return result, err
 	}
 	current := 0
@@ -52,7 +53,7 @@ func (e *Engine) Search(ctx context.Context, settings Settings, query string) (p
 	}
 	run := execution{
 		client:   e.client,
-		strategy: selected,
+		strategy: selected.Strategy,
 		result:   result,
 		keys:     settings.Keys,
 		retry:    retry.New(settings.Keys, current, settings.MaxRetries),
@@ -62,17 +63,11 @@ func (e *Engine) Search(ctx context.Context, settings Settings, query string) (p
 }
 
 // validate 在轮询游标推进前检查预算和所选服务需要的凭据。
-func (settings Settings) validate() error {
+func (settings Settings) validate(requiresKey bool) error {
 	if settings.MaxRetries < 0 {
 		return errors.New("max_retries must be non-negative")
 	}
-	if settings.Provider == provider.SearXNG {
-		return nil
-	}
-	if len(settings.Keys) == 0 {
-		if settings.Provider == provider.AnySearch {
-			return nil
-		}
+	if requiresKey && len(settings.Keys) == 0 {
 		return errcode.FailedPrecondition.Errorf("%s API keys are not configured", settings.Provider)
 	}
 	for _, key := range settings.Keys {

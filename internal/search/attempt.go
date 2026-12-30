@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/retry"
 )
 
@@ -23,7 +23,7 @@ func (r *execution) execute(request *http.Request) (retry.Failure, error) {
 	decoded, decodeErr := r.strategy.Decode(body)
 	r.result.Results, r.result.Warning = decoded.Results, decoded.Warning
 	if r.result.Results == nil {
-		r.result.Results = []provider.Result{}
+		r.result.Results = []protocol.Result{}
 	}
 	for index := range r.result.Results {
 		r.result.Results[index].Index = index + 1

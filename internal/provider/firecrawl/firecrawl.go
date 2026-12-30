@@ -6,8 +6,11 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 )
+
+// Name 是配置和搜索结果使用的提供商标识。
+const Name = "firecrawl"
 
 const firecrawlEndpoint = "https://api.firecrawl.dev/v2/search"
 
@@ -20,7 +23,7 @@ type searchResponse struct {
 
 // searchResults 读取 data 下的网页来源。
 type searchResults struct {
-	Web []provider.Source `json:"web"`
+	Web []protocol.Source `json:"web"`
 }
 
 // Client 适配 Firecrawl v2 Web Search。
@@ -28,16 +31,16 @@ type Client struct{}
 
 // Request 构造 Firecrawl 搜索请求。
 func (Client) Request(ctx context.Context, query, key string) (*http.Request, error) {
-	return provider.JSONRequest(ctx, firecrawlEndpoint, provider.QueryRequest{Query: query}, key, provider.AuthorizationHeader)
+	return protocol.JSONRequest(ctx, firecrawlEndpoint, protocol.QueryRequest{Query: query}, key, protocol.AuthorizationHeader)
 }
 
 // Decode 读取 Web 结果与服务警告，并保留 success=false 的部分结果。
-func (Client) Decode(body []byte) (provider.Response, error) {
+func (Client) Decode(body []byte) (protocol.Response, error) {
 	var payload searchResponse
-	if err := provider.DecodeJSON(provider.Firecrawl, body, &payload); err != nil {
-		return provider.Response{}, err
+	if err := protocol.DecodeJSON(Name, body, &payload); err != nil {
+		return protocol.Response{}, err
 	}
-	result := provider.Sources(payload.Data.Web)
+	result := protocol.Sources(payload.Data.Web)
 	result.Warning = payload.Warning
 	if !payload.Success {
 		return result, fmt.Errorf("firecrawl search API error: %s", body)

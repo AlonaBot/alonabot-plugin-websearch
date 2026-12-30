@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 	"github.com/AlonaBot/alonabot-plugin-websearch/internal/retry"
 )
 
@@ -14,7 +15,7 @@ import (
 type execution struct {
 	client   *http.Client
 	strategy provider.Strategy
-	result   provider.Response
+	result   protocol.Response
 	keys     []string
 	failures []error
 	retry    retry.State

@@ -9,12 +9,15 @@ import (
 	"net/url"
 
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 )
+
+// Name 是配置和搜索结果使用的提供商标识。
+const Name = "searxng"
 
 // searchResponse 映射服务返回的搜索响应。
 type searchResponse struct {
-	Results      []provider.Source `json:"results"`
+	Results      []protocol.Source `json:"results"`
 	Unresponsive json.RawMessage   `json:"unresponsive_engines"`
 }
 
@@ -51,12 +54,12 @@ func (s Client) Request(ctx context.Context, query, _ string) (*http.Request, er
 }
 
 // Decode 读取 SearXNG 来源和上游引擎的部分失败说明。
-func (Client) Decode(body []byte) (provider.Response, error) {
+func (Client) Decode(body []byte) (protocol.Response, error) {
 	var payload searchResponse
-	if err := provider.DecodeJSON(provider.SearXNG, body, &payload); err != nil {
-		return provider.Response{}, err
+	if err := protocol.DecodeJSON(Name, body, &payload); err != nil {
+		return protocol.Response{}, err
 	}
-	result := provider.Sources(payload.Results)
+	result := protocol.Sources(payload.Results)
 	if payload.Results == nil {
 		return result, fmt.Errorf("searxng search response is missing results: %s", body)
 	}

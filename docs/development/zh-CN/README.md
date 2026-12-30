@@ -2,7 +2,7 @@
 
 [English](../en/README.md)
 
-`plugin.go` 注册工具和引用 Hook，`internal/agent` 处理两者的回调。`internal/` 下，`config` 读取 Profile 配置和全局凭据，`search` 选择提供商并执行请求，`retry` 负责失败后的密钥切换与退避。各服务在 `provider/` 下使用独立子包，复用父包的协议处理函数与结果格式。
+`plugin.go` 注册工具和引用 Hook，`internal/agent` 处理两者的回调。`internal/provider/provider.go` 统一接入各提供商，声明配置字段和密钥要求。各服务子包复用 `provider/protocol` 的请求、解码和结果类型。`internal/config` 读取当前 Profile 和所选服务的配置，`internal/search` 执行搜索并轮询密钥，`internal/retry` 负责失败后的密钥切换与退避。
 
 在仓库根目录使用 go.mod 锁定的 SDK：
 

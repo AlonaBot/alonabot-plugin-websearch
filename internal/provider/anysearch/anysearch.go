@@ -6,8 +6,11 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 )
+
+// Name 是配置和搜索结果使用的提供商标识。
+const Name = "anysearch"
 
 const anysearchEndpoint = "https://api.anysearch.com/v1/search"
 
@@ -20,7 +23,7 @@ type searchResponse struct {
 
 // searchResults 读取 data 下的网页来源。
 type searchResults struct {
-	Results []provider.Source `json:"results"`
+	Results []protocol.Source `json:"results"`
 }
 
 // Client 适配 AnySearch Search API，支持免 Key 匿名访问与可选 Bearer Key。
@@ -28,7 +31,7 @@ type Client struct{}
 
 // Request 构造 AnySearch 搜索请求，未提供密钥时省略 Authorization 头以使用匿名额度。
 func (Client) Request(ctx context.Context, query, key string) (*http.Request, error) {
-	request, err := provider.JSONRequest(ctx, anysearchEndpoint, provider.QueryRequest{Query: query}, key, provider.AuthorizationHeader)
+	request, err := protocol.JSONRequest(ctx, anysearchEndpoint, protocol.QueryRequest{Query: query}, key, protocol.AuthorizationHeader)
 	if err != nil {
 		return nil, err
 	}
@@ -37,12 +40,12 @@ func (Client) Request(ctx context.Context, query, key string) (*http.Request, er
 }
 
 // Decode 读取 AnySearch 来源，校验业务状态码并保留已解码的部分结果。
-func (Client) Decode(body []byte) (provider.Response, error) {
+func (Client) Decode(body []byte) (protocol.Response, error) {
 	var payload searchResponse
-	if err := provider.DecodeJSON(provider.AnySearch, body, &payload); err != nil {
-		return provider.Response{}, err
+	if err := protocol.DecodeJSON(Name, body, &payload); err != nil {
+		return protocol.Response{}, err
 	}
-	result := provider.Sources(payload.Data.Results)
+	result := protocol.Sources(payload.Data.Results)
 	if payload.Code == nil {
 		return result, fmt.Errorf("anysearch search response is missing code: %s", body)
 	}

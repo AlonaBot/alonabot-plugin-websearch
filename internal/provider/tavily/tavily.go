@@ -7,8 +7,11 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 )
+
+// Name 是配置和搜索结果使用的提供商标识。
+const Name = "tavily"
 
 const tavilyEndpoint = "https://api.tavily.com/search"
 const tavilyQuotaStatus = 432
@@ -16,7 +19,7 @@ const tavilySpendingStatus = 433
 
 // searchResponse 映射服务返回的搜索响应。
 type searchResponse struct {
-	Results []provider.Source `json:"results"`
+	Results []protocol.Source `json:"results"`
 	Error   json.RawMessage   `json:"error"`
 }
 
@@ -25,17 +28,17 @@ type Client struct{}
 
 // Request 构造 Tavily 搜索请求。
 func (Client) Request(ctx context.Context, query, key string) (*http.Request, error) {
-	return provider.JSONRequest(ctx, tavilyEndpoint, provider.QueryRequest{Query: query}, key, provider.AuthorizationHeader)
+	return protocol.JSONRequest(ctx, tavilyEndpoint, protocol.QueryRequest{Query: query}, key, protocol.AuthorizationHeader)
 }
 
 // Decode 读取 Tavily 摘要和可用的 raw_content。
-func (Client) Decode(body []byte) (provider.Response, error) {
+func (Client) Decode(body []byte) (protocol.Response, error) {
 	var payload searchResponse
-	if err := provider.DecodeJSON(provider.Tavily, body, &payload); err != nil {
-		return provider.Response{}, err
+	if err := protocol.DecodeJSON(Name, body, &payload); err != nil {
+		return protocol.Response{}, err
 	}
-	result := provider.Sources(payload.Results)
-	if err := provider.APIError(provider.Tavily, payload.Error, body); err != nil {
+	result := protocol.Sources(payload.Results)
+	if err := protocol.APIError(Name, payload.Error, body); err != nil {
 		return result, err
 	}
 	if payload.Results == nil {
