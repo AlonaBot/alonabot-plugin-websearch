@@ -8,14 +8,17 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 )
+
+// Name 是配置和搜索结果使用的提供商标识。
+const Name = "bing"
 
 const bingEndpoint = "https://serpapi.com/search.json"
 
 // searchResponse 映射服务返回的搜索响应。
 type searchResponse struct {
-	Results  []provider.Source `json:"organic_results"`
+	Results  []protocol.Source `json:"organic_results"`
 	Error    json.RawMessage   `json:"error"`
 	Metadata searchMetadata    `json:"search_metadata"`
 }
@@ -30,18 +33,18 @@ type Client struct{}
 
 // Request 使用标准 URL 编码构造 Bing 搜索参数。
 func (Client) Request(ctx context.Context, query, key string) (*http.Request, error) {
-	address := bingEndpoint + "?" + url.Values{"q": {query}, "engine": {provider.Bing}, "api_key": {key}}.Encode()
+	address := bingEndpoint + "?" + url.Values{"q": {query}, "engine": {Name}, "api_key": {key}}.Encode()
 	return http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 }
 
 // Decode 保留 SerpApi 自然结果和成功 HTTP 状态下的搜索错误。
-func (Client) Decode(body []byte) (provider.Response, error) {
+func (Client) Decode(body []byte) (protocol.Response, error) {
 	var payload searchResponse
-	if err := provider.DecodeJSON(provider.Bing, body, &payload); err != nil {
-		return provider.Response{}, err
+	if err := protocol.DecodeJSON(Name, body, &payload); err != nil {
+		return protocol.Response{}, err
 	}
-	result := provider.Sources(payload.Results)
-	if err := provider.APIError(provider.Bing, payload.Error, body); err != nil {
+	result := protocol.Sources(payload.Results)
+	if err := protocol.APIError(Name, payload.Error, body); err != nil {
 		return result, err
 	}
 	if payload.Metadata.Status != "Success" {

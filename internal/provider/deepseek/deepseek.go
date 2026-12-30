@@ -8,15 +8,18 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 )
+
+// Name 是配置和搜索结果使用的提供商标识。
+const Name = "deepseek"
 
 const deepseekEndpoint = "https://api.deepseek.com/v1/tools/search"
 const deepseekQueryCharacters = 128
 
 // searchResponse 映射服务返回的搜索响应。
 type searchResponse struct {
-	Results []provider.Source `json:"results"`
+	Results []protocol.Source `json:"results"`
 	Error   json.RawMessage   `json:"error"`
 }
 
@@ -28,17 +31,17 @@ func (Client) Request(ctx context.Context, query, key string) (*http.Request, er
 	if utf8.RuneCountInString(query) > deepseekQueryCharacters {
 		return nil, fmt.Errorf("deepseek query must contain at most %d Unicode characters", deepseekQueryCharacters)
 	}
-	return provider.JSONRequest(ctx, deepseekEndpoint, provider.QueryRequest{Query: query}, key, provider.AuthorizationHeader)
+	return protocol.JSONRequest(ctx, deepseekEndpoint, protocol.QueryRequest{Query: query}, key, protocol.AuthorizationHeader)
 }
 
 // Decode 优先保留适合模型阅读的长摘要，并读取已有正文。
-func (Client) Decode(body []byte) (provider.Response, error) {
+func (Client) Decode(body []byte) (protocol.Response, error) {
 	var payload searchResponse
-	if err := provider.DecodeJSON(provider.DeepSeek, body, &payload); err != nil {
-		return provider.Response{}, err
+	if err := protocol.DecodeJSON(Name, body, &payload); err != nil {
+		return protocol.Response{}, err
 	}
-	result := provider.Sources(payload.Results)
-	if err := provider.APIError(provider.DeepSeek, payload.Error, body); err != nil {
+	result := protocol.Sources(payload.Results)
+	if err := protocol.APIError(Name, payload.Error, body); err != nil {
 		return result, err
 	}
 	if payload.Results == nil {

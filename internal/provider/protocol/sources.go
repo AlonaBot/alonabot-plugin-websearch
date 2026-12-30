@@ -1,4 +1,4 @@
-package provider
+package protocol
 
 import (
 	"encoding/json"
@@ -18,7 +18,7 @@ type Source struct {
 	RawContent  string `json:"raw_content"`
 }
 
-// Sources 保留摘要与正文的不同语义，避免 Tavily 内容同时重复出现在两处。
+// Sources 保留摘要与正文的不同语义，避免同一内容重复出现在两处。
 func Sources(entries []Source) Response {
 	response := Response{Results: make([]Result, 0, len(entries))}
 	for _, entry := range entries {

@@ -7,8 +7,11 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider"
+	"github.com/AlonaBot/alonabot-plugin-websearch/internal/provider/protocol"
 )
+
+// Name 是配置和搜索结果使用的提供商标识。
+const Name = "serper"
 
 const serperEndpoint = "https://google.serper.dev/search"
 const serperKeyHeader = "X-API-KEY"
@@ -20,7 +23,7 @@ type serperRequest struct {
 
 // searchResponse 映射服务返回的搜索响应。
 type searchResponse struct {
-	Results    []provider.Source `json:"organic"`
+	Results    []protocol.Source `json:"organic"`
 	Error      json.RawMessage   `json:"error"`
 	Message    string            `json:"message"`
 	Parameters json.RawMessage   `json:"searchParameters"`
@@ -31,17 +34,17 @@ type Client struct{}
 
 // Request 构造使用 X-API-KEY 的 Serper 搜索请求。
 func (Client) Request(ctx context.Context, query, key string) (*http.Request, error) {
-	return provider.JSONRequest(ctx, serperEndpoint, serperRequest{Query: query}, key, serperKeyHeader)
+	return protocol.JSONRequest(ctx, serperEndpoint, serperRequest{Query: query}, key, serperKeyHeader)
 }
 
 // Decode 读取 Serper 自然结果，并识别业务错误或无效响应。
-func (Client) Decode(body []byte) (provider.Response, error) {
+func (Client) Decode(body []byte) (protocol.Response, error) {
 	var payload searchResponse
-	if err := provider.DecodeJSON(provider.Serper, body, &payload); err != nil {
-		return provider.Response{}, err
+	if err := protocol.DecodeJSON(Name, body, &payload); err != nil {
+		return protocol.Response{}, err
 	}
-	result := provider.Sources(payload.Results)
-	if err := provider.APIError(provider.Serper, payload.Error, body); err != nil {
+	result := protocol.Sources(payload.Results)
+	if err := protocol.APIError(Name, payload.Error, body); err != nil {
 		return result, err
 	}
 	if payload.Message != "" || (payload.Results == nil && len(payload.Parameters) == 0) {
